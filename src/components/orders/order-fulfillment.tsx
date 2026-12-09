@@ -48,6 +48,7 @@ export function OrderFulfillment({
   statuses,
   shipments,
   customerShippingCost,
+  shippingCharged,
   locale,
 }: {
   orderId: string
@@ -58,7 +59,10 @@ export function OrderFulfillment({
   sourcing?: Record<string, OrderItemSourcing>
   statuses: OrderItemStatusDefinition[]
   shipments: PreorderShipmentRow[]
+  /** What the shop paid for the last leg to the customer (private cost). */
   customerShippingCost: number
+  /** What the customer paid for shipping; null = not set yet. */
+  shippingCharged: number | null
   locale: string
 }) {
   const t = useTranslations("order")
@@ -215,6 +219,7 @@ export function OrderFulfillment({
         <ShippingCostTotals
           preorderShippingCost={preorderShippingCost}
           customerShippingCost={customerShippingCost}
+          shippingCharged={shippingCharged}
         />
       )}
     </section>

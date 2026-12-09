@@ -17,6 +17,13 @@ const money = z.preprocess(
 
 const emptyString = z.literal("").transform(() => "")
 
+/** Money that may be left blank on purpose: "" / null → null ("not set yet"),
+ * which is different from 0. */
+const nullableMoney = z.preprocess(
+  (v) => (v === null || v === undefined || (typeof v === "string" && v.trim() === "") ? null : Number(v)),
+  z.number({ message: "required" }).min(0, "min").nullable()
+)
+
 /** `accepted` is labelled "Paid" everywhere in the UI (the enum value is
  * kept to avoid a risky enum rename — see drizzle/0005_preorder_extras.sql). */
 export const orderStatusValues = [
@@ -86,6 +93,10 @@ export const orderFormSchema = z.object({
   customerName: z.string().trim().min(1, "required").max(120),
   customerPhone: z.string().trim().max(30).optional().or(emptyString),
   customerAddress: z.string().trim().max(500).optional().or(emptyString),
+  /** What the customer paid for shipping (revenue, public). Blank = not set
+   * yet (the customer sees "to be confirmed"); 0 = free shipping. */
+  shippingCharged: nullableMoney,
+  /** What the shop paid the carrier (private cost). */
   shippingCost: money,
   packingCost: money,
   advertisingCost: money,

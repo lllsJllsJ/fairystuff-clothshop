@@ -127,6 +127,20 @@
       "when": 1791126925887,
       "tag": "0017_fuzzy_night_thrasher",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796834108619,
+      "tag": "0018_slim_wonder_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796834108891,
+      "tag": "0019_shipping_charged_extras",
+      "breakpoints": true
     }
   ]
 }

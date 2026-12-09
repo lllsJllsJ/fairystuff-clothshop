@@ -21,7 +21,9 @@ import { orderItems, orders } from "@/db/schema"
  * `queries/orders.ts`) into anything that renders under `/track`.
  *
  * Also private and never selected here: `masterCost` (lines),
- * `itemsMasterCost` / `preorderShippingCost` (orders), and the whole
+ * `itemsMasterCost` / `preorderShippingCost` / `shippingCost` (orders — the
+ * last one is what the SHOP paid the carrier; the customer's own figure is
+ * `shippingCharged`), and the whole
  * `preorder_shipments` table — the preorder's inbound China -> Thailand
  * legs, their tracking numbers and costs. The customer sees only the
  * final parcel: `shippingCarrier` + `trackingNo`, public by design.
@@ -45,7 +47,10 @@ const PUBLIC_ORDER_COLUMNS = {
   customerAddress: orders.customerAddress,
   note: orders.note,
   itemsTotal: orders.itemsTotal,
-  shippingCost: orders.shippingCost,
+  // What the customer paid for shipping, and their total — public by design.
+  // NOT orders.shippingCost: that is the shop's private carrier cost.
+  shippingCharged: orders.shippingCharged,
+  amountDue: orders.amountDue,
   // The customer's own parcel — public by design (see the header above).
   shippingCarrier: orders.shippingCarrier,
   trackingNo: orders.trackingNo,
@@ -98,7 +103,9 @@ export type TrackedOrder = {
   customerAddress: string | null
   note: string | null
   itemsTotal: string
-  shippingCost: string
+  /** null = not set yet ("to be confirmed"); "0.00" = free shipping. */
+  shippingCharged: string | null
+  amountDue: string | null
   shippingCarrier: string | null
   trackingNo: string | null
   updatedAt: Date
@@ -137,7 +144,8 @@ export async function getOrderByPreorderCode(code: string): Promise<TrackedOrder
     customerAddress: row.customerAddress,
     note: row.note,
     itemsTotal: row.itemsTotal,
-    shippingCost: row.shippingCost,
+    shippingCharged: row.shippingCharged,
+    amountDue: row.amountDue,
     shippingCarrier: row.shippingCarrier,
     trackingNo: row.trackingNo,
     updatedAt: row.updatedAt,

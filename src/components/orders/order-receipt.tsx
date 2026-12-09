@@ -20,10 +20,11 @@ export async function OrderReceipt({
 }) {
   const t = await getTranslations()
 
+  // Customer-facing: only what the customer pays. shippingCost/packingCost
+  // are the shop's own costs and never appear on the receipt.
   const itemsTotal = Number(order.itemsTotal)
-  const shipping = Number(order.shippingCost)
-  const packing = Number(order.packingCost)
-  const amountDue = itemsTotal + shipping + packing
+  const shipping = order.shippingCharged != null ? Number(order.shippingCharged) : null
+  const amountDue = Number(order.amountDue ?? itemsTotal + (shipping ?? 0))
 
   return (
     <div className="hidden space-y-4 print:block">
@@ -100,12 +101,8 @@ export async function OrderReceipt({
           <span className="tabular-nums">{formatBaht(itemsTotal)}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-muted-foreground">{t("order.shippingCost")}</span>
-          <span className="tabular-nums">{formatBaht(shipping)}</span>
-        </div>
-        <div className="flex justify-between">
-          <span className="text-muted-foreground">{t("order.packingCost")}</span>
-          <span className="tabular-nums">{formatBaht(packing)}</span>
+          <span className="text-muted-foreground">{t("track.shipping")}</span>
+          <span className="tabular-nums">{shipping === null ? "-" : formatBaht(shipping)}</span>
         </div>
         <div className="flex justify-between border-t border-border pt-1 font-bold text-foreground">
           <span>{t("order.amountDue")}</span>

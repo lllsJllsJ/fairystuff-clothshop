@@ -220,6 +220,7 @@ date-range filters resolved in SQL (not filtered in memory).
       "customerName": "คุณสมชาย",
       "customerAddress": null,
       "customerPhone": "081...",
+      "shippingCharged": "60.00",
       "shippingCost": "50.00",
       "packingCost": "10.00",
       "advertisingCost": "30.00",
@@ -229,8 +230,9 @@ date-range filters resolved in SQL (not filtered in memory).
       "itemsTotal": "1290.00",
       "itemsCost": "650.00",
       "itemsMasterCost": "620.00",
+      "amountDue": "1350.00",
       "totalCost": "895.00",
-      "profit": "395.00",
+      "profit": "455.00",
       "status": "new",
       "refundReason": null,
       "refundedAt": null,
@@ -557,7 +559,8 @@ const PUBLIC_ORDER_COLUMNS = {
   customerAddress: orders.customerAddress,
   note: orders.note,
   itemsTotal: orders.itemsTotal,
-  shippingCost: orders.shippingCost,
+  shippingCharged: orders.shippingCharged, // what the CUSTOMER paid; null = "to be confirmed", 0 = free
+  amountDue: orders.amountDue, // itemsTotal + shippingCharged
   shippingCarrier: orders.shippingCarrier, // the customer's parcel — public by design
   trackingNo: orders.trackingNo,
   updatedAt: orders.updatedAt, // operational timestamp, safe — see below
@@ -575,8 +578,10 @@ const PUBLIC_ORDER_ITEM_COLUMNS = {
 } as const
 ```
 
-**`itemsCost`, `itemsMasterCost`, `preorderShippingCost`, `totalCost`,
-`profit`, `advertisingCost`, `packingCost`, each line's
+**`itemsCost`, `itemsMasterCost`, `preorderShippingCost`, `shippingCost`
+(what the SHOP paid the carrier — the customer's figure is
+`shippingCharged`), `totalCost`, `profit`, `advertisingCost`, `packingCost`,
+each line's
 `productCost`/`masterCost`/`lineCost`, anything from `preorder_shipments`
 (the inbound CN→CN / CN→TH / TH→TH parcels), `checkoutKey`, `createdBy`, `refundReason`,
 `refundedAt`, and — the one most worth calling out — `orders.orderNo` are
@@ -637,13 +642,17 @@ minimum/maximum preorder-day range, an `audience` (`adult`/`kids`/`both` —
 `kind` (`single`/`set`/`fullset` — sets and full sets mint `SET-`/`FULL-`
 codes; a single item requires a type, else `type_required`). Variants are
 `{ color, size (free text ≤ 40), isAvailable }`. Order create/update
-payloads include non-negative `advertisingCost` along with shipping and
-packing, the customer's `shippingCarrier`/`trackingNo`, and per line the
-ACTUAL `productCost` plus the `masterCost` snapshot. `updateOrder` never
-writes a retained line's `statusCode`. Postgres derives
+payloads include non-negative `advertisingCost` along with packing, BOTH
+shipping figures — `shippingCharged` (what the customer paid: revenue,
+public; blank/`null` = not set yet, `0` = free shipping) and `shippingCost`
+(what the shop paid the carrier: a private cost) — the customer's
+`shippingCarrier`/`trackingNo`, and per line the ACTUAL `productCost` plus
+the `masterCost` snapshot. `updateOrder` never writes a retained line's
+`statusCode`. Postgres derives `amountDue = itemsTotal + shippingCharged`,
 `totalCost = itemsCost + shippingCost + preorderShippingCost + packingCost
-+ advertisingCost` and `profit = itemsTotal - totalCost`; callers never
-submit either derived value.
++ advertisingCost` and `profit = amountDue - totalCost` (a null
+`shippingCharged` counts as 0); callers never submit any derived value.
+Packing is a shop cost only — it is never part of what the customer pays.
 
 **Product import / export** (`admin/products/import/actions.ts`,
 `admin/products/export-actions.ts`):

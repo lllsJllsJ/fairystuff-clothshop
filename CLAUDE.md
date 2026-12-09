@@ -57,7 +57,10 @@ reference.
   `orders.*`/`orderItems.*` here, and never pass an admin-fetched order row
   (e.g. from `queries/orders.ts`) into anything that renders under
   `/track`. The customer's own parcel (`shippingCarrier`, `trackingNo`) IS
-  public; the preorder's inbound legs (`preorder_shipments` — per LINE ITEM,
+  public, and so is what the customer paid for shipping
+  (`shippingCharged`, plus `amountDue`) — but `orders.shippingCost` is what
+  the SHOP paid the carrier and is private like any other cost (health-check
+  6 greps for it). The preorder's inbound legs (`preorder_shipments` — per LINE ITEM,
   CN→CN, CN→TH, TH→TH tracking numbers and costs), `masterCost`, `itemsMasterCost`, and
   `preorderShippingCost` are NOT and must never be selected here.
   `docs/health-check.md`'s check 6 is the standing curl-based leak
@@ -155,6 +158,10 @@ reference.
   `totalCost`/`profit` need to read from these), recomputed by
   `recalc_order()` on every `order_items` insert/update/delete — as is
   `orders.itemsMasterCost` (Σ `masterCost × quantity`). And
+  `orders.amountDue` (= `itemsTotal + coalesce(shippingCharged, 0)`) is
+  generated too, and `profit` = that − `totalCost`
+  (`drizzle/0019_shipping_charged_extras.sql`; TS mirror for the form
+  preview: `src/lib/order-totals.ts` — change both together). And
   `orders.preorderShippingCost` is kept = Σ `preorder_shipments.cost` by
   `recalc_preorder_shipping()`'s trigger (`drizzle/0005_preorder_extras.sql`,
   which also regenerated `totalCost`/`profit` to include it). Never set any
@@ -165,6 +172,12 @@ reference.
   `originalPrice` snapshotted when the line was added — set only by the
   product picker / checkout, never shown as an input. Cost, profit, and
   reports use the actual; the master is the baseline for the variance.
+- **Shipping is two figures — don't merge them back.** `orders.shippingCharged`
+  is what the CUSTOMER paid (revenue, public, on the receipt and `/track`);
+  `orders.shippingCost` is what the SHOP paid the carrier (private cost).
+  `shippingCharged` is nullable on purpose: `null` = not set yet (track says
+  "to be confirmed"), `0` = free shipping (track says "Free") — never
+  default it to 0. Packing is a shop cost only and is never charged.
 - **The price a customer pays is the EFFECTIVE price, and it is computed in
   exactly one place.** `src/db/queries/pricing.ts#priceColumns` /
   `effectivePriceSql` derive it in SQL: the product's own discount

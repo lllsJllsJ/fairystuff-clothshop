@@ -159,6 +159,33 @@ update products set discount_enabled = true, discount_type = 'percent', discount
 select case when discount_value = 20.00 then 'PASS' else 'FAIL' end || '  valid 20% discount accepted'
 from products where product_code = 'SMOKE-1';
 
+-- 5c. shipping the customer paid (0019): null = not set and counts as 0;
+--     once set it is revenue in amount_due and profit, while shipping_cost
+--     (what the shop paid) stays a cost. Profit moves by exactly the charge.
+create temp table smoke_ship as select profit as before_profit from orders;
+select case when shipping_charged is null and amount_due = items_total then 'PASS' else 'FAIL' end
+  || '  unset shipping_charged: amount_due=' || amount_due || ' items_total=' || items_total
+from orders;
+update orders set shipping_charged = 65;
+select case when amount_due = items_total + 65
+             and profit = (select before_profit from smoke_ship) + 65
+             and profit = amount_due - total_cost
+            then 'PASS' else 'FAIL' end
+  || '  shipping_charged=65: amount_due=' || amount_due || ' total_cost=' || total_cost || ' profit=' || profit
+from orders;
+update orders set shipping_charged = 0;
+select case when amount_due = items_total and profit = (select before_profit from smoke_ship)
+            then 'PASS' else 'FAIL' end
+  || '  free shipping (0): profit back to ' || profit
+from orders;
+do $$
+begin
+  update orders set shipping_charged = -1;
+  raise notice 'FAIL  negative shipping_charged accepted';
+exception when check_violation then
+  raise notice 'PASS  negative shipping_charged rejected';
+end $$;
+
 -- 6. order history survives deleting the product (snapshot, not FK — Risk 4)
 delete from products where product_code = 'SMOKE-1';
 select case when count(*) = 1 and bool_and(product_id is null) then 'PASS' else 'FAIL' end

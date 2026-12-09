@@ -176,6 +176,8 @@ export function ReportView({
         [t("order.customerName")]: r.customerName,
         [t("order.status")]: statusLabel(r.status),
         [t("order.itemsTotal")]: r.itemsTotal,
+        [t("order.shippingCharged")]: r.shippingCharged,
+        [t("order.amountDue")]: r.amountDue,
         [t("order.itemsCostActual")]: r.itemsCost,
         [t("order.itemsMasterCost")]: r.itemsMasterCost,
         [t("order.costVariance")]: Number((r.itemsCost - r.itemsMasterCost).toFixed(2)),

@@ -66,6 +66,8 @@ const ORDER_PRIVATE = [
   "masterCost",
   "itemsMasterCost",
   "preorderShippingCost",
+  // What the SHOP paid the carrier. The customer's figure is shippingCharged.
+  "shippingCost",
   "shipments",
   "leg",
 ]
@@ -303,6 +305,28 @@ async function main() {
   check("getReportsData executes", !!rep, Object.keys(rep).join(","))
   check("reports include advertising cost",
     rep.orders[0]?.advertisingCost === 30 && rep.orders[0]?.profit === 980)
+
+  console.log("--- shipping the customer paid ---")
+  check("unset shipping charge reaches /track as null (\"to be confirmed\")",
+    tracked?.shippingCharged === null && tracked?.amountDue === "1780.00",
+    `shippingCharged=${tracked?.shippingCharged} amountDue=${tracked?.amountDue}`)
+  await db.update(orders).set({ shippingCharged: "60" }).where(eq(orders.id, ids.orderId))
+  const charged = await getOrderByPreorderCode(ids.preorderCode)
+  check("track shows what the customer paid, not what the shop paid",
+    charged?.shippingCharged === "60.00" && charged?.amountDue === "1840.00",
+    `shippingCharged=${charged?.shippingCharged} amountDue=${charged?.amountDue}`)
+  const chargedLeaks = scanPrivate(charged, ORDER_PRIVATE)
+  check("track still leaks nothing private once shipping is charged",
+    chargedLeaks.length === 0, chargedLeaks.join(", ") || "clean")
+  check("profit counts the customer's shipping as income",
+    (await getOrders({})).rows[0]?.profit === "1040.00")
+  const dashCharged = await getDashboardData()
+  check("dashboard totals shipping charged separately from shipping paid",
+    dashCharged.shippingCharged === 60 && dashCharged.shippingCost === 50 && dashCharged.netProfit === 1040,
+    `charged=${dashCharged.shippingCharged} paid=${dashCharged.shippingCost} net=${dashCharged.netProfit}`)
+  const repCharged = await getReportsData({})
+  check("reports carry shipping charged and amount due",
+    repCharged.orders[0]?.shippingCharged === 60 && repCharged.orders[0]?.amountDue === 1840)
 
   console.log(`\n${pass} passed, ${fail} failed`)
   process.exit(fail === 0 ? 0 : 1)

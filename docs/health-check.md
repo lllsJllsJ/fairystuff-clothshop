@@ -95,7 +95,7 @@ grep -rE 'buyingSource|originalPrice' .next/static/chunks/ \
 #    (see docs/api-overview.md's "public, unguessable-URL" note). Create one
 #    real order through checkout first to get a real <code>.
 curl -s "$BASE/th/track/<code>" \
-  | grep -Ei 'itemsCost|itemsMasterCost|masterCost|preorderShipping|shipments|totalCost|profit|productCost|lineCost|advertisingCost|packingCost|orderNo' \
+  | grep -Ei 'itemsCost|itemsMasterCost|masterCost|preorderShipping|shipments|totalCost|profit|productCost|lineCost|advertisingCost|packingCost|"shippingCost"|orderNo' \
   && echo "FAIL: private order field leaked" || echo "PASS"
 
 # 6a. …nor any INBOUND preorder parcel (CN→CN / CN→TH / TH→TH). Put a
@@ -140,7 +140,9 @@ surface) — every check above targets one of this app's *own* routes.
   `src/db/queries/track.ts` — the same structural defense pattern as
   `PUBLIC_PRODUCT_COLUMNS`. A match means someone spread `orders.*` /
   `orderItems.*` there, or passed an admin-fetched order row into a
-  `/track` component.
+  `/track` component. `"shippingCost"` (quoted, so it can't match
+  `preorderShippingCost`) is what the SHOP paid the carrier — private since
+  0019; the customer's own figure is `shippingCharged`, which IS public.
 - Check 6b: both curls must print `404`, and ideally byte-identical bodies —
   `getOrderByPreorderCode` returning `null` (unknown code) and
   `normalizePreorderCode` returning `null` (malformed code) both flow through
@@ -167,7 +169,8 @@ Every monetary figure in the app is computed **in Postgres**, not in TypeScript:
 | `products.margin` | `GENERATED ALWAYS AS (sell_price - original_price)` |
 | `order_items.line_total` / `line_cost` | `GENERATED ALWAYS` |
 | `orders.items_total` / `items_cost` | maintained by the `recalc_order` trigger |
-| `orders.total_cost` / `profit` | `GENERATED ALWAYS`; total cost includes item, shipping, packing, and advertising costs |
+| `orders.amount_due` | `GENERATED ALWAYS AS (items_total + coalesce(shipping_charged, 0))` — what the customer pays |
+| `orders.total_cost` / `profit` | `GENERATED ALWAYS`; total cost includes item, shipping-we-paid, preorder-leg, packing, and advertising costs; `profit = items_total + shipping_charged − total_cost` |
 
 None of that is visible to `tsc`. Drizzle cannot model `GENERATED ALWAYS`, and
 the trigger exists only in `drizzle/0001_init_extras.sql` — a journaled
@@ -194,7 +197,7 @@ It has two halves, 54 checks total: 14 schema checks plus 40 query-layer and
 transaction checks (including the two rollback/commit checks below). The
 first half executes the SQL guarantees directly:
 
-The fourteen schema checks:
+The schema checks:
 
 1. `margin` computes from sell price minus cost
 2. `line_total` / `line_cost` compute per line
@@ -212,6 +215,10 @@ The fourteen schema checks:
    making this check pass; remove the trigger.
 5b. **Order history is a snapshot** — repricing the product (as an import
    upsert does) leaves every figure on an existing order unchanged
+5c. **Shipping the customer paid** (`shipping_charged`, 0019): unset (null)
+   counts as 0 in `amount_due`; a charge moves `amount_due` and `profit` by
+   exactly that amount while `shipping_cost` stays a cost; `0` (free
+   shipping) brings profit back; a negative value is rejected
 6. Order history survives deleting the product (the line is a snapshot;
    `product_id` nulls but `product_code` and the figures remain)
 7. Cancelled and fully refunded orders are excluded from revenue

@@ -39,6 +39,7 @@ type OrderRow = {
   orderDate: string
   itemsTotal: string
   itemsCost: string
+  shippingCharged: string | null
   shippingCost: string
   preorderShippingCost: string
   packingCost: string
@@ -68,6 +69,9 @@ export type DashboardData = {
   totalRevenue: number
   totalProfit: number
   advertisingCost: number
+  /** What customers paid for shipping. */
+  shippingCharged: number
+  /** Every shipping leg the shop paid (to the customer + preorder legs). */
   shippingCost: number
   packagingCost: number
   netProfit: number
@@ -130,6 +134,7 @@ export async function getDashboardData(): Promise<DashboardData> {
         orderDate: orders.orderDate,
         itemsTotal: orders.itemsTotal,
         itemsCost: orders.itemsCost,
+        shippingCharged: orders.shippingCharged,
         shippingCost: orders.shippingCost,
         preorderShippingCost: orders.preorderShippingCost,
         packingCost: orders.packingCost,
@@ -171,6 +176,7 @@ export async function getDashboardData(): Promise<DashboardData> {
   )
   const netProfit = countedOrders.reduce((s, o) => s + Number(o.profit || 0), 0)
   const advertisingCost = countedOrders.reduce((s, o) => s + Number(o.advertisingCost || 0), 0)
+  const shippingCharged = countedOrders.reduce((s, o) => s + Number(o.shippingCharged ?? 0), 0)
   // Total shipping cost = to the customer + the preorder's inbound legs.
   const shippingCost = countedOrders.reduce(
     (s, o) => s + Number(o.shippingCost || 0) + Number(o.preorderShippingCost || 0),
@@ -244,6 +250,7 @@ export async function getDashboardData(): Promise<DashboardData> {
     totalRevenue: revenue,
     totalProfit: grossProfit,
     advertisingCost,
+    shippingCharged,
     shippingCost,
     packagingCost,
     netProfit,

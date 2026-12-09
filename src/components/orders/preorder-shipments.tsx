@@ -7,7 +7,8 @@ import { toast } from "sonner"
 import { Check, Copy, Loader2, Pencil, Plus, Trash2, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { formatBaht } from "@/lib/format"
+import { formatBaht, formatSignedBaht } from "@/lib/format"
+import { shippingNet } from "@/lib/order-totals"
 import { useRouter } from "@/i18n/navigation"
 import type { PreorderShipmentRow } from "@/db/queries/orders"
 import {
@@ -247,11 +248,17 @@ export function ItemPreorderShipments({
 export function ShippingCostTotals({
   preorderShippingCost,
   customerShippingCost,
+  shippingCharged,
 }: {
   preorderShippingCost: number
   customerShippingCost: number
+  /** null = not set yet — shown as "—", and no net is computed. */
+  shippingCharged: number | null
 }) {
   const t = useTranslations("order")
+  const totalShipping = preorderShippingCost + customerShippingCost
+  const net =
+    shippingCharged === null ? null : shippingNet(shippingCharged, customerShippingCost, preorderShippingCost)
   return (
     <dl className="mt-4 space-y-1 rounded-md bg-muted/50 p-3 text-body">
       <div className="flex justify-between">
@@ -264,8 +271,25 @@ export function ShippingCostTotals({
       </div>
       <div className="flex justify-between border-t border-border pt-1 font-bold">
         <dt>{t("totalShippingCost")}</dt>
-        <dd className="tabular-nums">{formatBaht(preorderShippingCost + customerShippingCost)}</dd>
+        <dd className="tabular-nums">{formatBaht(totalShipping)}</dd>
       </div>
+      <div className="flex justify-between">
+        <dt className="text-muted-foreground">{t("shippingCharged")}</dt>
+        <dd className="tabular-nums">{shippingCharged === null ? "—" : formatBaht(shippingCharged)}</dd>
+      </div>
+      {net !== null && (
+        <div className="flex justify-between">
+          <dt className="text-muted-foreground">{t("shippingNet")}</dt>
+          <dd
+            className={cn(
+              "font-medium tabular-nums",
+              net < 0 ? "text-destructive" : net > 0 && "text-emerald-700 dark:text-emerald-400"
+            )}
+          >
+            {formatSignedBaht(net)}
+          </dd>
+        </div>
+      )}
     </dl>
   )
 }

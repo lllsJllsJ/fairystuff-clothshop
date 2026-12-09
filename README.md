@@ -227,7 +227,11 @@ separate API service and no serverless cold start.
     numbers and costs that roll into a **Total shipping cost**, a
     highlighted **Actual cost price** per line compared against the master
     (catalogue) cost, and the customer's carrier + tracking number shown on
-    their `/track/<code>` page.
+    their `/track/<code>` page. Shipping is two figures side by side:
+    **Shipping customer paid** (revenue — shown on the receipt and track
+    page; blank = "to be confirmed", 0 = free shipping) and **Shipping we
+    paid** (private cost), with the **Shipping net** between them in the
+    summary; profit counts the first as income and the second as a cost.
 
 <!-- ai:anchor:installation -->
 
@@ -471,7 +475,9 @@ drizzle/
 ├── 0005_preorder_extras.sql               # hand-written --custom: master-cost + preorder-shipping triggers, regenerated total_cost/profit, 1688/Taobao statuses
 ├── 0006–0008_*.sql                        # shipments per line item: add order_item_id, backfill (--custom), then NOT NULL
 ├── 0013_*.sql                             # drizzle-generated: products.popular_rank (hand-picked Popular list) + partial index
-└── 0014_*.sql                             # drizzle-generated: products.display_order (owner-arranged storefront order) + index
+├── 0014_*.sql                             # drizzle-generated: products.display_order (owner-arranged storefront order) + index
+├── 0018_*.sql                             # drizzle-generated: orders.shipping_charged (what the customer paid) + amount_due placeholder
+└── 0019_shipping_charged_extras.sql       # hand-written --custom: backfill shipping_charged, generated amount_due, profit counts it as income
 scripts/
 ├── catalog-{prepare,verify,import}.ts      # reviewed catalogue CLI
 ├── seed.ts                                # product-type reference data

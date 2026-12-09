@@ -539,9 +539,17 @@ export const orders = pgTable(
      */
     preorderCode: text("preorder_code").notNull().unique(),
     checkoutKey: uuid("checkout_key"),
+    /** What WE paid the carrier for the parcel to the customer — a private
+     * cost (feeds totalCost/profit). Never shown to the customer; what they
+     * pay for shipping is `shippingCharged`. */
     shippingCost: numeric("shipping_cost", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
+    /** What the CUSTOMER paid for shipping — revenue, and public (shown on
+     * /track/[code] and the receipt). May differ from `shippingCost`.
+     * null = not set yet (the customer sees "to be confirmed"); 0 = free
+     * shipping the shop absorbs. Counted as 0 in amountDue/profit. */
+    shippingCharged: numeric("shipping_charged", { precision: 12, scale: 2 }),
     packingCost: numeric("packing_cost", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
@@ -573,10 +581,14 @@ export const orders = pgTable(
     itemsMasterCost: numeric("items_master_cost", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
+    /** Generated column (itemsTotal + shippingCharged) — what the customer
+     * pays. See drizzle/0019_shipping_charged_extras.sql. */
+    amountDue: numeric("amount_due", { precision: 12, scale: 2 }),
     /** Generated column (itemsCost + shippingCost + preorderShippingCost +
      * packingCost + advertisingCost). */
     totalCost: numeric("total_cost", { precision: 12, scale: 2 }),
-    /** Net profit after product, shipping, packing, and advertising costs. */
+    /** Generated column: (itemsTotal + shippingCharged) − totalCost — net
+     * profit after product, shipping, packing, and advertising costs. */
     profit: numeric("profit", { precision: 12, scale: 2 }),
     status: orderStatus("status").notNull().default("new"),
     refundReason: text("refund_reason"),

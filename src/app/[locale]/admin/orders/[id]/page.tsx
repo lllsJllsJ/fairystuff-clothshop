@@ -83,6 +83,7 @@ export default async function OrderDetailPage({
           statuses={itemStatuses}
           shipments={order.shipments}
           customerShippingCost={Number(order.shippingCost)}
+          shippingCharged={order.shippingCharged != null ? Number(order.shippingCharged) : null}
           locale={locale}
         />
       </div>

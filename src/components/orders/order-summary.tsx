@@ -3,37 +3,41 @@
 import { useTranslations } from "next-intl"
 
 import { cn } from "@/lib/utils"
-import { formatBaht } from "@/lib/format"
+import { formatBaht, formatSignedBaht } from "@/lib/format"
 import { costVariance, formatVariance } from "@/lib/cost-variance"
+import { orderTotals } from "@/lib/order-totals"
 import type { OrderItemValues } from "@/lib/validations/order"
 
 /**
  * Client-side PREVIEW of the totals the database will compute. Nothing
  * here is persisted: `itemsTotal`/`itemsCost`/`itemsMasterCost` are
  * trigger-maintained by `recalc_order()`, `preorderShippingCost` by
- * `recalc_preorder_shipping()`, and `totalCost`/`profit` are GENERATED
- * columns (drizzle/0005_preorder_extras.sql). The formulas match those
- * definitions exactly:
+ * `recalc_preorder_shipping()`, and `amountDue`/`totalCost`/`profit` are
+ * GENERATED columns (drizzle/0019_shipping_charged_extras.sql). The money
+ * arithmetic lives in `src/lib/order-totals.ts`, the TS mirror of that SQL:
  *
  *   itemsTotal       = Σ(sellPrice × quantity)
  *   itemsCost        = Σ(productCost × quantity)      ← ACTUAL cost
  *   itemsMasterCost  = Σ(masterCost × quantity)       ← catalogue cost
- *   totalShipping    = shippingCost + preorderShippingCost
- *   totalCost        = itemsCost + totalShipping + packingCost + advertisingCost
- *   profit           = itemsTotal − totalCost
- *   amountDue        = itemsTotal + shippingCost + packingCost   (display-only)
+ *   amountDue        = itemsTotal + shippingCharged   ← what the customer pays
+ *   totalCost        = itemsCost + shippingCost + preorderShippingCost
+ *                      + packingCost + advertisingCost
+ *   profit           = amountDue − totalCost
  *
  * `preorderShippingCost` comes from the SAVED order (its legs are edited in
  * the fulfillment panel, not this form).
  */
 export function OrderSummary({
   items,
+  shippingCharged,
   shippingCost,
   packingCost,
   advertisingCost,
   preorderShippingCost = 0,
 }: {
   items: OrderItemValues[]
+  /** null = not set yet (shown as "—", counted as 0). */
+  shippingCharged: number | null
   shippingCost: number
   packingCost: number
   advertisingCost: number
@@ -49,14 +53,20 @@ export function OrderSummary({
   const itemsMasterCost = sum((item) => item.masterCost ?? item.productCost)
   const variance = costVariance(itemsCost, itemsMasterCost)
 
+  const charged = Number(shippingCharged ?? 0)
   const shipping = Number(shippingCost || 0)
   const preorderShipping = Number(preorderShippingCost || 0)
-  const totalShipping = shipping + preorderShipping
   const packing = Number(packingCost || 0)
   const advertising = Number(advertisingCost || 0)
-  const totalCost = itemsCost + totalShipping + packing + advertising
-  const profit = itemsTotal - totalCost
-  const amountDue = itemsTotal + shipping + packing
+  const { amountDue, totalCost, profit, shippingNet } = orderTotals({
+    itemsTotal,
+    itemsCost,
+    shippingCharged: charged,
+    shippingCost: shipping,
+    preorderShippingCost: preorderShipping,
+    packingCost: packing,
+    advertisingCost: advertising,
+  })
 
   return (
     <section className="space-y-3 border border-border bg-card p-4">
@@ -65,62 +75,125 @@ export function OrderSummary({
         <p className="text-small text-muted-foreground">{t("order.previewNote")}</p>
       </div>
 
-      <dl className="space-y-1.5 text-body">
-        <Row label={t("order.itemsTotal")} value={formatBaht(itemsTotal)} />
+      <SummaryCard title={t("order.customerPays")} totalLabel={t("order.amountDue")} total={formatBaht(amountDue)}>
+        <Group label={t("order.itemsTotal")} value={formatBaht(itemsTotal)} />
+        <Group
+          label={t("order.shippingCharged")}
+          value={shippingCharged === null ? "—" : formatBaht(charged)}
+        />
+      </SummaryCard>
+
+      <SummaryCard title={t("order.ourCosts")} totalLabel={t("order.totalCost")} total={formatBaht(totalCost)}>
+        <Group label={t("order.itemsCostActual")} value={formatBaht(itemsCost)}>
+          <SubRow label={t("order.itemsMasterCost")} value={formatBaht(itemsMasterCost)} />
+          {variance.tone !== "same" && (
+            <SubRow
+              label={t("order.costVariance")}
+              value={formatVariance(variance, formatBaht)}
+              tone={variance.tone === "over" ? "bad" : "good"}
+            />
+          )}
+        </Group>
+
+        <Group label={t("order.shippingCost")} value={formatBaht(shipping + preorderShipping)}>
+          <SubRow label={t("order.preorderShippingCost")} value={formatBaht(preorderShipping)} />
+          <SubRow label={t("order.toCustomer")} value={formatBaht(shipping)} />
+          {shippingCharged !== null && (
+            <SubRow
+              label={t("order.shippingNet")}
+              value={formatSignedBaht(shippingNet)}
+              tone={shippingNet < 0 ? "bad" : shippingNet > 0 ? "good" : undefined}
+            />
+          )}
+        </Group>
+
+        <Group label={t("order.packingAndAds")} value={formatBaht(packing + advertising)}>
+          <SubRow label={t("order.packingCost")} value={formatBaht(packing)} />
+          <SubRow label={t("order.advertisingCost")} value={formatBaht(advertising)} />
+        </Group>
+      </SummaryCard>
+
+      <div
+        className={cn(
+          "flex items-center justify-between gap-3 bg-accent px-4 py-3 text-accent-foreground",
+          profit < 0 && "bg-destructive/10 text-destructive"
+        )}
+      >
         <div>
-          <Row label={t("order.itemsCostActual")} value={formatBaht(itemsCost)} />
-          <p className="flex justify-end gap-2 text-small text-muted-foreground">
-            <span>
-              {t("order.masterCostLabel")} {formatBaht(itemsMasterCost)}
-            </span>
-            {variance.tone !== "same" && (
-              <span
-                className={cn(
-                  "font-medium tabular-nums",
-                  variance.tone === "over" ? "text-destructive" : "text-emerald-700 dark:text-emerald-400"
-                )}
-              >
-                {formatVariance(variance, formatBaht)}
-              </span>
-            )}
-          </p>
+          <p className="text-body font-medium">{t("order.profit")}</p>
+          <p className="text-small opacity-75">{t("order.profitFormula")}</p>
         </div>
-
-        <div className="space-y-1 border-y border-border py-1.5">
-          <Row label={t("order.shippingToCustomer")} value={formatBaht(shipping)} muted />
-          <Row label={t("order.preorderShippingCost")} value={formatBaht(preorderShipping)} muted />
-          <Row label={t("order.totalShippingCost")} value={formatBaht(totalShipping)} strong />
-        </div>
-
-        <Row label={t("order.packingCost")} value={formatBaht(packing)} />
-        <Row label={t("order.advertisingCost")} value={formatBaht(advertising)} />
-        <Row label={t("order.totalCost")} value={formatBaht(totalCost)} strong />
-        <Row label={t("order.amountDue")} value={formatBaht(amountDue)} />
-      </dl>
-
-      <div className="flex items-center justify-between bg-accent px-4 py-3 text-accent-foreground">
-        <span className="text-body font-medium">{t("order.profit")}</span>
-        <span className="text-h4 font-bold">{formatBaht(profit)}</span>
+        <span className="text-h4 font-bold tabular-nums">{formatBaht(profit)}</span>
       </div>
     </section>
   )
 }
 
-function Row({
+/** One bordered block: a small-caps title bar, its lines, and a bold total
+ * footer — "Customer pays" and "Our costs" share this frame so the two
+ * totals read as the two sides of the profit sum below them. */
+function SummaryCard({
+  title,
+  totalLabel,
+  total,
+  children,
+}: {
+  title: string
+  totalLabel: string
+  total: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="border border-border">
+      <p className="border-b border-border bg-muted/50 px-3 py-2 text-small font-bold tracking-wide text-muted-foreground uppercase">
+        {title}
+      </p>
+      <div className="space-y-3 p-3 text-body">{children}</div>
+      <div className="flex items-center justify-between border-t border-border px-3 py-2.5 text-body font-bold text-foreground">
+        <span>{totalLabel}</span>
+        <span className="tabular-nums">{total}</span>
+      </div>
+    </div>
+  )
+}
+
+/** A line with its own amount; optional breakdown lines hang under it. */
+function Group({
   label,
   value,
-  muted,
-  strong,
+  children,
 }: {
   label: string
   value: string
-  muted?: boolean
-  strong?: boolean
+  children?: React.ReactNode
 }) {
   return (
-    <div className={cn("flex items-center justify-between", muted && "pl-3 text-small")}>
-      <dt className={cn("text-muted-foreground", strong && "font-bold text-foreground")}>{label}</dt>
-      <dd className={cn("tabular-nums text-foreground", strong ? "font-bold" : "font-medium")}>{value}</dd>
+    <div>
+      <div className="flex items-center justify-between gap-3">
+        <span className="font-medium text-foreground">{label}</span>
+        <span className="font-medium tabular-nums text-foreground">{value}</span>
+      </div>
+      {children && <div className="mt-1 space-y-0.5 border-l-2 border-border pl-3">{children}</div>}
+    </div>
+  )
+}
+
+function SubRow({ label, value, tone }: { label: string; value: string; tone?: "good" | "bad" }) {
+  return (
+    <div className="flex items-center justify-between gap-3 text-small">
+      <span className="text-muted-foreground">{label}</span>
+      <span
+        className={cn(
+          "tabular-nums",
+          tone === "bad"
+            ? "font-medium text-destructive"
+            : tone === "good"
+              ? "font-medium text-emerald-700 dark:text-emerald-400"
+              : "text-foreground/80"
+        )}
+      >
+        {value}
+      </span>
     </div>
   )
 }

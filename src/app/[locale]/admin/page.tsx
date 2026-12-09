@@ -9,11 +9,12 @@ import {
   Receipt,
   Ship,
   TrendingUp,
+  Truck,
   WalletCards,
 } from "lucide-react"
 
 import { getDashboardData } from "@/db/queries/dashboard"
-import { formatBaht, formatNumber } from "@/lib/format"
+import { formatBaht, formatNumber, formatSignedBaht } from "@/lib/format"
 import { KpiCard } from "@/components/dashboard/kpi-card"
 import { DashboardCharts } from "@/components/dashboard/charts"
 import { AlertsPanel } from "@/components/dashboard/alerts-panel"
@@ -85,6 +86,14 @@ export default async function AdminDashboardPage({
           label={t("dashboard.advertisingCost")}
           value={formatBaht(data.advertisingCost)}
           icon={Megaphone}
+        />
+        <KpiCard
+          label={t("dashboard.shippingCharged")}
+          value={formatBaht(data.shippingCharged)}
+          icon={Truck}
+          hint={t("dashboard.shippingNetHint", {
+            amount: formatSignedBaht(data.shippingCharged - data.shippingCost),
+          })}
         />
         <KpiCard
           label={t("dashboard.shippingCost")}

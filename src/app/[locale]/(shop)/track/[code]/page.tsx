@@ -65,8 +65,10 @@ export default async function TrackOrderPage({
   const stage = customerStageFor(order.status)
   const message = t("lineMessage", { code: order.preorderCode })
   const lineHref = lineMessageUrl(settings, message)
-  const shipping = Number(order.shippingCost)
+  // null = the shop hasn't set the fee yet; 0 = free shipping.
+  const shipping = order.shippingCharged != null ? Number(order.shippingCharged) : null
   const itemsTotal = Number(order.itemsTotal)
+  const amountDue = Number(order.amountDue ?? itemsTotal + (shipping ?? 0))
   const leadTime = estimatedLeadTime(order.items)
 
   const stepLabels = Object.fromEntries(
@@ -175,16 +177,16 @@ export default async function TrackOrderPage({
             <span>{formatBaht(itemsTotal)}</span>
           </div>
           {/* The shop sets the shipping fee on the order once it's known;
-              until then (0) the customer sees "to be confirmed". */}
-          {shipping > 0 ? (
+              until then (null) the customer sees "to be confirmed". */}
+          {shipping !== null ? (
             <>
               <div className="flex justify-between">
                 <span>{t("shipping")}</span>
-                <span>{formatBaht(shipping)}</span>
+                <span>{shipping === 0 ? t("shippingFree") : formatBaht(shipping)}</span>
               </div>
               <div className="flex justify-between font-bold">
                 <span>{t("total")}</span>
-                <span>{formatBaht(itemsTotal + shipping)}</span>
+                <span>{formatBaht(amountDue)}</span>
               </div>
             </>
           ) : (

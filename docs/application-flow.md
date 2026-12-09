@@ -601,11 +601,12 @@ admin layout's `requireOwner()` forces that for the whole subtree.
                                fetched once, aggregated in JS)
                                         │
                                         ▼
-                      10 KPI cards:
+                      11 KPI cards:
                       total sizes / orderable sizes / sizes switched
                       off, orders, revenue, gross profit, advertising /
-                      shipping (to customer + preorder legs) /
-                      packaging, net profit
+                      shipping charged (what customers paid, with the
+                      net after what we paid) / shipping we paid (to
+                      customer + preorder legs) / packaging, net profit
                                         │
                                         ▼
                       Recharts: monthly total cost vs net profit
@@ -621,8 +622,10 @@ database error here surfaces as a normal Next.js error boundary/500, since
 the owner is already authenticated and expects live data.
 
 Cancelled orders are excluded. Gross profit is item revenue minus item cost;
-net profit additionally subtracts shipping (to the customer AND the
-preorder's inbound legs), packaging, and advertising. A "size" is one
+net profit additionally adds what customers paid for shipping
+(`shippingCharged`) and subtracts what the shop paid for it (to the customer
+AND the preorder's inbound legs), packaging, and advertising. Revenue stays
+item sales only, so product figures aren't mixed with shipping. A "size" is one
 variant row; this is a preorder shop, so there are no stock units — only
 whether each colour x size is switched on (`isAvailable`).
 
@@ -1168,7 +1171,9 @@ ITEM — items in one order are often different lots from different sellers.
    -> GENERATED total_cost / profit include it
                                           ▼
    each line shows its own subtotal; the panel bottom shows Preorder
-   shipping (all lines) + Shipping to customer = Total shipping cost; revalidateOrders(id); OrderForm below remounts (keyed on
+   shipping (all lines) + Shipping to customer (we paid) = Total shipping
+   cost, then Shipping customer paid and the Shipping net (charged − total,
+   hidden while the charge is unset); revalidateOrders(id); OrderForm below remounts (keyed on
    updatedAt) so a later Save never reverts these changes
 ```
 
@@ -1213,8 +1218,10 @@ computes `orders.itemsTotal`/`itemsCost` from the inserted line items.
                        │                     URL a guest checkout would)
                        ▼
                              db.transaction(async tx => {
-                               insert orders (preorderCode, shipping/packing/
-                                 advertising/carrier/trackingNo/status/note)
+                               insert orders (preorderCode, shippingCharged
+                                 [customer paid; null = unset] / shippingCost
+                                 [we paid] / packing / advertising / carrier /
+                                 trackingNo / status / note)
                                insert orderItems[] (snapshotted product
                                  fields: code/name/type/color/size/
                                  ACTUAL cost + MASTER cost/price)
@@ -1231,10 +1238,12 @@ computes `orders.itemsTotal`/`itemsCost` from the inserted line items.
                                       -> orders.items_total/items_cost/
                                          items_master_cost updated
                                       -> GENERATED columns recompute:
+                                         amountDue = itemsTotal
+                                           + shippingCharged (null -> 0)
                                          totalCost = itemsCost + shipping
                                            + preorderShipping + packing
                                            + advertising
-                                         profit = itemsTotal - totalCost]
+                                         profit = amountDue - totalCost]
                                             │
                                     success? ──no──▶ insert_failed (rollback)
                                         │yes
@@ -1260,7 +1269,8 @@ mode from `/admin/orders/[id]`.
                                         │ auth -> isOwner -> zod parse
                                         ▼
                           txDb().transaction(async tx => {
-                            update orders (shipping/packing/advertising,
+                            update orders (shippingCharged/shippingCost/
+                              packing/advertising,
                               shipping confirmation, refund fields, status)
                             validate submitted item ids belong to this order
                             delete only removed item ids
@@ -2451,9 +2461,10 @@ render: success banner (if ?new=1) + header (order label + code + date) +
         order_status_history table, so no other row is ever fabricated) +
         "Your parcel" card (only once the owner has entered a tracking
         no. — carrier, copyable number, and a "Track parcel" link for
-        carriers in src/lib/carriers.ts) + items + totals (shipping/grand
-        total only once the owner has set a shipping fee > 0, else "to be
-        confirmed") + delivery info + note
+        carriers in src/lib/carriers.ts) + items + totals (shipping =
+        orders.shippingCharged, what the CUSTOMER pays: null -> "to be
+        confirmed", 0 -> "Free", else the fee; total = orders.amountDue)
+        + delivery info + note
 ```
 
 Contact handoff is **LINE only** on this page — `ContactAdminButton` — even
@@ -2482,7 +2493,8 @@ identical 404 (see above). Never present: `orders.orderNo` (a sequential,
 enumerable identity — printing it here would let anyone page through every
 order by incrementing a number, exactly what the random `preorderCode`
 exists to prevent), `itemsCost`/`totalCost`/`profit`/`advertisingCost`/
-`packingCost`/`productCost`/`lineCost`, `checkoutKey`, `createdBy`,
+`packingCost`/`shippingCost` (what the shop paid the carrier)/
+`productCost`/`lineCost`, `checkoutKey`, `createdBy`,
 `refundReason`, `refundedAt`. `docs/health-check.md` carries the standing
 curl-based leak test (check 6) for this route.
 

@@ -44,6 +44,11 @@ export type ReportOrderRow = {
   /** Catalogue cost of the same lines — itemsCost minus this is how far the
    * actual supplier prices drifted from the master. */
   itemsMasterCost: number
+  /** What the customer paid for shipping (null in the DB = not set → 0). */
+  shippingCharged: number
+  /** itemsTotal + shippingCharged — what the customer pays. */
+  amountDue: number
+  /** What the shop paid the carrier for the last leg. */
   shippingCost: number
   /** Inbound preorder legs (CN->CN, CN->TH, TH->TH). */
   preorderShippingCost: number
@@ -112,6 +117,8 @@ export async function getReportsData(params: ReportsParams = {}): Promise<Report
         itemsTotal: orders.itemsTotal,
         itemsCost: orders.itemsCost,
         itemsMasterCost: orders.itemsMasterCost,
+        shippingCharged: orders.shippingCharged,
+        amountDue: orders.amountDue,
         shippingCost: orders.shippingCost,
         preorderShippingCost: orders.preorderShippingCost,
         packingCost: orders.packingCost,
@@ -169,6 +176,8 @@ export async function getReportsData(params: ReportsParams = {}): Promise<Report
     itemsTotal: Number(o.itemsTotal),
     itemsCost: Number(o.itemsCost),
     itemsMasterCost: Number(o.itemsMasterCost),
+    shippingCharged: Number(o.shippingCharged ?? 0),
+    amountDue: Number(o.amountDue ?? 0),
     shippingCost: Number(o.shippingCost),
     preorderShippingCost: Number(o.preorderShippingCost),
     packingCost: Number(o.packingCost),

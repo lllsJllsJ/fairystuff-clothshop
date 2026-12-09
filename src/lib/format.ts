@@ -10,6 +10,12 @@ export function formatBaht(value: number | null | undefined): string {
 }
 
 /** Compact money for tight spaces, e.g. ฿1.2M / ฿450K. */
+/** "+฿15" / "−฿45" / "฿0" — sign shown for a non-zero amount. */
+export function formatSignedBaht(value: number): string {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : ""
+  return `${sign}${formatBaht(Math.abs(value))}`
+}
+
 export function formatBahtCompact(value: number | null | undefined): string {
   const n = Number(value ?? 0)
   return new Intl.NumberFormat("th-TH", {

@@ -87,6 +87,8 @@ export function OrderForm({
       customerName: order?.customerName ?? "",
       customerPhone: order?.customerPhone ?? "",
       customerAddress: order?.customerAddress ?? "",
+      // Blank (not 0) when unset — 0 means free shipping.
+      shippingCharged: order?.shippingCharged != null ? Number(order.shippingCharged) : "",
       shippingCost: order ? Number(order.shippingCost) : 0,
       packingCost: order ? Number(order.packingCost) : 0,
       advertisingCost: order ? Number(order.advertisingCost) : 0,
@@ -128,6 +130,7 @@ export function OrderForm({
   }
   const selectedStatus = watch("status") ?? "new"
   const items = watch("items") ?? []
+  const shippingCharged = watch("shippingCharged")
   const shippingCost = watch("shippingCost")
   const packingCost = watch("packingCost")
   const advertisingCost = watch("advertisingCost")
@@ -211,8 +214,20 @@ export function OrderForm({
             }))}
           />
         </Field>
-        <Field label={t("order.shippingCost")}>
+        <Field label={t("order.advertisingCost")}>
+          <Input type="number" inputMode="decimal" step="0.01" min={0} {...register("advertisingCost")} />
+        </Field>
+        {/* The money row. The two shipping figures sit side by side on
+            purpose: what the customer paid (revenue, public) vs what the
+            shop paid the carrier (cost, private). */}
+        <Field label={t("order.shippingCharged")} hint={t("order.shippingChargedHint")}>
+          <Input type="number" inputMode="decimal" step="0.01" min={0} {...register("shippingCharged")} />
+        </Field>
+        <Field label={t("order.shippingCost")} hint={t("order.shippingCostHint")}>
           <Input type="number" inputMode="decimal" step="0.01" min={0} {...register("shippingCost")} />
+        </Field>
+        <Field label={t("order.packingCost")}>
+          <Input type="number" inputMode="decimal" step="0.01" min={0} {...register("packingCost")} />
         </Field>
         {/* Customer parcel — shown to the customer on /track/<code>. */}
         <Field label={t("order.shippingCarrier")}>
@@ -224,14 +239,8 @@ export function OrderForm({
             createLabel={(q) => t("product.addOption", { value: q })}
           />
         </Field>
-        <Field label={t("order.trackingNo")} hint={t("order.trackingNoHint")}>
+        <Field className="sm:col-span-2" label={t("order.trackingNo")} hint={t("order.trackingNoHint")}>
           <Input className="font-mono" maxLength={80} {...register("trackingNo")} />
-        </Field>
-        <Field label={t("order.packingCost")}>
-          <Input type="number" inputMode="decimal" step="0.01" min={0} {...register("packingCost")} />
-        </Field>
-        <Field label={t("order.advertisingCost")}>
-          <Input type="number" inputMode="decimal" step="0.01" min={0} {...register("advertisingCost")} />
         </Field>
         <div className="sm:col-span-2">
           <Field label={t("order.note")}>
@@ -299,6 +308,7 @@ export function OrderForm({
 
       <OrderSummary
         items={items}
+        shippingCharged={shippingCharged === "" || shippingCharged == null ? null : Number(shippingCharged)}
         shippingCost={Number(shippingCost || 0)}
         packingCost={Number(packingCost || 0)}
         advertisingCost={Number(advertisingCost || 0)}
