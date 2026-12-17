@@ -90,6 +90,14 @@ Some colours carry meaning and must look the same in every theme:
 - **Inputs / selects / textareas** have a filled `bg-card` and `rounded-lg`
   (theme radius).
 - **Badges** are small pills (`components/shop/shop-badges.tsx`).
+- **Logo** in the storefront header and footer goes through
+  `components/shop/brand-logo.tsx`, driven by `shop_settings.logo_style`
+  (`src/lib/logos.ts`): the small mark + display-font name, or a ready-made
+  artwork (`public/logos/crown.webp`, `castle.webp`: transparent WebP, cut
+  from a flat off-white background). The artworks hold their own colours, so
+  on the atelier theme's dark footer they sit on a light `bg-card` chip.
+- **Settings option cards** (Theme, Logo) share
+  `components/settings/choice-card.tsx`.
 - **Section headings** on the home page go through
   `components/shop/section-heading.tsx` (pill "see all" link in pastel,
   underlined link in atelier).

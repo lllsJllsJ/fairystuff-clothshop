@@ -1,10 +1,11 @@
-import Image from "next/image"
 import { getTranslations } from "next-intl/server"
-import { ArrowUp, Sparkles } from "lucide-react"
+import { ArrowUp } from "lucide-react"
 
 import { Link } from "@/i18n/navigation"
 import { getShopSettings, resolvedBrandDescription, resolvedBrandName } from "@/db/queries/settings"
 import { ContactBand } from "@/components/shop/contact-cta"
+import { BrandLogo } from "@/components/shop/brand-logo"
+import { resolveLogoStyle } from "@/lib/logos"
 
 type FooterHref = string | { pathname: string; query: Record<string, string> }
 
@@ -43,20 +44,12 @@ export async function SiteFooter({ locale }: { locale: string }) {
               href="/"
               className="flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
             >
-              {settings.logoUrl ? (
-                <span className="flex size-10 items-center justify-center rounded-xl bg-card">
-                  <Image src={settings.logoUrl} alt="" width={28} height={28} className="size-7 object-contain" />
-                </span>
-              ) : (
-                <span
-                  aria-hidden
-                  className="flex size-10 items-center justify-center rounded-xl text-white atelier:hidden"
-                  style={{ backgroundImage: "var(--hero-accent)" }}
-                >
-                  <Sparkles className="size-5" />
-                </span>
-              )}
-              <span className="font-display text-[26px] leading-none atelier:text-[34px]">{brandName}</span>
+              <BrandLogo
+                style={resolveLogoStyle(settings.logoStyle)}
+                brandName={brandName}
+                logoUrl={settings.logoUrl}
+                placement="footer"
+              />
             </Link>
             <p className="max-w-xs text-body" style={{ color: "var(--footer-muted)" }}>
               {tagline}

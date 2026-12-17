@@ -1,15 +1,16 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import Image from "next/image"
 import { useLocale, useTranslations } from "next-intl"
-import { Globe, Menu, ShoppingBag, Sparkles } from "lucide-react"
+import { Globe, Menu, ShoppingBag } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import type { LogoStyle } from "@/lib/logos"
 import { Link, usePathname, useRouter } from "@/i18n/navigation"
 import type { Locale } from "@/i18n/request"
 import { Button } from "@/components/ui/button"
 import { useCart } from "@/components/cart/cart-provider"
+import { BrandLogo } from "@/components/shop/brand-logo"
 import {
   Sheet,
   SheetClose,
@@ -37,15 +38,18 @@ const NAV_LINKS = [
  *
  * `brandName`/`logoUrl` come from the server parent (ShopLayout), which
  * reads `shop_settings` — a client component can't call the DB-backed
- * `getShopSettings()` itself. `logoUrl` is optional: an unconfigured shop
- * shows a small brand mark instead of an empty image slot.
+ * `getShopSettings()` itself. `logoStyle` picks the logo (BrandLogo):
+ * the small mark + text name, or a ready-made artwork. `logoUrl` is
+ * optional: an unconfigured shop shows a sparkle mark instead.
  */
 export function SiteHeader({
   brandName,
   logoUrl,
+  logoStyle,
 }: {
   brandName: string
   logoUrl?: string | null
+  logoStyle: LogoStyle
 }) {
   const t = useTranslations()
   const pathname = usePathname()
@@ -59,18 +63,7 @@ export function SiteHeader({
           href="/"
           className="flex shrink-0 items-center gap-2.5 rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          {logoUrl ? (
-            <Image src={logoUrl} alt="" width={32} height={32} className="size-8 rounded-lg object-contain" />
-          ) : (
-            <span
-              aria-hidden
-              className="flex size-8 items-center justify-center rounded-xl text-white atelier:hidden"
-              style={{ backgroundImage: "var(--hero-accent)" }}
-            >
-              <Sparkles className="size-4" />
-            </span>
-          )}
-          <span className="font-display text-[22px] leading-none atelier:text-[27px]">{brandName}</span>
+          <BrandLogo style={logoStyle} brandName={brandName} logoUrl={logoUrl} placement="header" />
         </Link>
 
         <nav aria-label={t("nav.mainNavigation")} className="ml-2 hidden items-center gap-1 md:flex lg:ml-6">

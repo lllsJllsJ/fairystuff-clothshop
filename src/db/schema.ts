@@ -492,6 +492,13 @@ export const shopSettings = pgTable(
    * swaps every design token on it. Public by nature (it IS the page's look).
    */
   theme: text("theme").notNull().default("pastel"),
+  /**
+   * Storefront logo style (Admin -> Settings -> Storefront -> Logo). One of
+   * LOGO_STYLES in src/lib/logos.ts: `mark` = the small mark (uploaded
+   * `logoUrl`, else a sparkle) beside the text name; `crown`/`castle` = a
+   * ready-made artwork from public/logos/ that replaces mark AND name.
+   */
+  logoStyle: text("logo_style").notNull().default("mark"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -506,6 +513,7 @@ export const shopSettings = pgTable(
       sql`(char_length(coalesce(${table.saleLabelTh}, '')) <= 40 and char_length(coalesce(${table.saleLabelEn}, '')) <= 40)`
     ),
     check("shop_settings_theme_check", sql`${table.theme} in ('pastel', 'atelier')`),
+    check("shop_settings_logo_style_check", sql`${table.logoStyle} in ('mark', 'crown', 'castle')`),
     check(
       "shop_settings_sale_window_check",
       sql`(${table.saleStartsAt} is null or ${table.saleEndsAt} is null or ${table.saleEndsAt} > ${table.saleStartsAt})`

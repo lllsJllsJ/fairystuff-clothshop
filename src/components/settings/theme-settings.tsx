@@ -4,12 +4,12 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { toast } from "sonner"
-import { Check, Save } from "lucide-react"
+import { Save } from "lucide-react"
 
-import { cn } from "@/lib/utils"
 import { SHOP_THEMES, type ShopTheme } from "@/lib/themes"
 import { saveShopTheme } from "@/app/[locale]/admin/settings/workflow-actions"
 import { Button } from "@/components/ui/button"
+import { ChoiceCard } from "@/components/settings/choice-card"
 
 const THEME_COPY: Record<ShopTheme, { label: string; body: string }> = {
   pastel: { label: "themePastel", body: "themePastelBody" },
@@ -59,39 +59,15 @@ export function ThemeSettings({ current, brandName }: ThemeSettingsProps) {
         {SHOP_THEMES.map((theme) => {
           const active = selected === theme
           return (
-            <button
+            <ChoiceCard
               key={theme}
-              type="button"
-              role="radio"
-              aria-checked={active}
-              onClick={() => setSelected(theme)}
-              className={cn(
-                "group flex flex-col gap-3 rounded-2xl border-2 p-2 text-left transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
-                active ? "border-primary shadow-[var(--shadow-raised-sm)]" : "border-border hover:border-ring"
-              )}
-            >
-              <ThemePreview theme={theme} brandName={brandName} title={t("themePreviewTitle")} cta={t("themePreviewCta")} />
-              <span className="flex items-start justify-between gap-3 px-2 pb-1">
-                <span>
-                  <span className="block text-body font-bold">{t(THEME_COPY[theme].label)}</span>
-                  <span className="block text-small text-muted-foreground">{t(THEME_COPY[theme].body)}</span>
-                </span>
-                <span
-                  aria-hidden
-                  className={cn(
-                    "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
-                    active ? "border-primary bg-primary text-primary-foreground" : "border-input"
-                  )}
-                >
-                  {active && <Check className="size-3.5" />}
-                </span>
-              </span>
-              {current === theme && (
-                <span className="mx-2 mb-1 self-start rounded-full bg-muted px-2.5 py-0.5 text-small text-muted-foreground">
-                  {t("themeCurrent")}
-                </span>
-              )}
-            </button>
+              active={active}
+              onSelect={() => setSelected(theme)}
+              preview={<ThemePreview theme={theme} brandName={brandName} title={t("themePreviewTitle")} cta={t("themePreviewCta")} />}
+              label={t(THEME_COPY[theme].label)}
+              body={t(THEME_COPY[theme].body)}
+              currentLabel={current === theme ? t("themeCurrent") : undefined}
+            />
           )
         })}
       </div>

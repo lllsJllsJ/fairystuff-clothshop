@@ -91,6 +91,7 @@
 78. [Transaction Rollback on Mid-Write Failure](#transaction-rollback-on-mid-write-failure)
 79. [Settings — Site Theme](#settings--site-theme)
 80. [Theme Render — `<html data-theme>`](#theme-render--html-data-theme)
+81. [Settings — Storefront Logo](#settings--storefront-logo)
 
 ---
 
@@ -2932,3 +2933,43 @@ default look instead of a 500. ISR pages carry the theme in their cached HTML
 until `saveShopTheme` revalidates them; a build with no database reachable
 prerenders nothing (see `prerenderLocaleParams`), so no stale theme is baked in.
 
+## Settings — Storefront Logo
+
+The owner picks how the shop's name appears in the storefront header and
+footer in Admin -> Settings -> Storefront -> Logo
+(`components/settings/logo-settings.tsx`). Three styles exist
+(`src/lib/logos.ts`): `mark` (default: the uploaded logo, or a sparkle tile,
+beside the shop name as text), `crown` and `castle` (ready-made artworks in
+`public/logos/` that already spell the name, so they replace both mark and
+text; the name becomes their alt text). Only the style id is stored, never a
+URL.
+
+```
+Owner clicks a logo card (local state only)
+      │
+Owner clicks Save ──▶ saveLogoStyle(style)          (server action)
+                          │
+                      isOwner(user.role)? ──no──▶ { ok: false, "forbidden" }
+                          │ yes
+                      z.enum(LOGO_STYLES) ──fail──▶ { ok: false, "invalid" }
+                          │ ok
+                      UPSERT shop_settings(default).logo_style
+                      (CHECK shop_settings_logo_style_check backs the enum)
+                          │
+                      revalidateWholeSite()   (the logo is in the shop layout
+                          │                    on every cached storefront page)
+                      router.refresh()
+
+Render: (shop)/layout.tsx ──▶ getShopSettings() ──▶ resolveLogoStyle(value)
+          │                                          (unknown → "mark")
+          ├─▶ SiteHeader ──▶ <BrandLogo placement="header">
+          └─▶ SiteFooter ──▶ <BrandLogo placement="footer">
+                             (atelier: artwork on a light chip over the dark footer)
+```
+
+Failure: a non-owner or an unknown style id is rejected before any write; a
+database error shows the "Could not save settings" toast and the stored style
+is unchanged. A settings read failure renders the `mark` style (the
+`getShopSettings()` fallback). The artworks are served `unoptimized`, because
+the custom next/image loader only knows the R2 rendition widths and would
+rewrite their URLs to files that don't exist.

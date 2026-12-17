@@ -4,6 +4,7 @@ import { getShopSettings, resolvedBrandName } from "@/db/queries/settings"
 import { SiteHeader } from "@/components/shop/site-header"
 import { SiteFooter } from "@/components/shop/site-footer"
 import { prerenderLocaleParams } from "@/lib/static-params"
+import { resolveLogoStyle } from "@/lib/logos"
 
 /**
  * Shared chrome for every public storefront route (plan §3, §11 Phase 4).
@@ -40,7 +41,11 @@ export default async function ShopLayout({
       >
         {t("common.skipToContent")}
       </a>
-      <SiteHeader brandName={resolvedBrandName(settings)} logoUrl={settings.logoUrl} />
+      <SiteHeader
+        brandName={resolvedBrandName(settings)}
+        logoUrl={settings.logoUrl}
+        logoStyle={resolveLogoStyle(settings.logoStyle)}
+      />
       <main id="main-content" className="min-h-[60vh]">
         {children}
       </main>

@@ -165,6 +165,11 @@ separate API service and no serverless cold start.
   headings, bare photos). One click re-skins the storefront and the admin;
   stored in `shop_settings.theme` and rendered as `<html data-theme>`. See
   `DESIGN.md` for the token system.
+- Owner-selectable storefront logo (Admin -> Settings -> Storefront -> Logo):
+  **Simple** (default: the uploaded logo or a sparkle mark beside the shop
+  name), **Princess crown**, or **Fairytale castle**. The two artworks are
+  static transparent WebP files in `public/logos/` that replace the mark and
+  the name in the header and footer. Stored in `shop_settings.logo_style`.
 - Owner-only user management (`/admin/users`): a searchable, filterable list
   of every account that can sign in, with role changes (`owner`/`staff` —
   there is no `customer` role), account deletion, manual email verification
@@ -483,7 +488,9 @@ drizzle/
 ├── 0013_*.sql                             # drizzle-generated: products.popular_rank (hand-picked Popular list) + partial index
 ├── 0014_*.sql                             # drizzle-generated: products.display_order (owner-arranged storefront order) + index
 ├── 0018_*.sql                             # drizzle-generated: orders.shipping_charged (what the customer paid) + amount_due placeholder
-└── 0019_shipping_charged_extras.sql       # hand-written --custom: backfill shipping_charged, generated amount_due, profit counts it as income
+├── 0019_shipping_charged_extras.sql       # hand-written --custom: backfill shipping_charged, generated amount_due, profit counts it as income
+├── 0020_*.sql                             # drizzle-generated: shop_settings.theme (pastel | atelier) + CHECK
+└── 0021_*.sql                             # drizzle-generated: shop_settings.logo_style (mark | crown | castle) + CHECK
 scripts/
 ├── catalog-{prepare,verify,import}.ts      # reviewed catalogue CLI
 ├── seed.ts                                # product-type reference data

@@ -12,6 +12,7 @@ import {
 } from "@/db/schema"
 import { isValidFacebookUrl } from "@/lib/facebook"
 import { BRAND_NAME, BRAND_TAGLINE_EN, BRAND_TAGLINE_TH } from "@/lib/brand"
+import { DEFAULT_LOGO_STYLE } from "@/lib/logos"
 import { DEFAULT_SHOP_THEME, resolveShopTheme, type ShopTheme } from "@/lib/themes"
 
 export type OrderItemStatusDefinition = typeof orderItemStatuses.$inferSelect
@@ -59,6 +60,7 @@ export const getShopSettings = cache(async (): Promise<ShopSettings> => {
     saleLabelTh: null,
     saleLabelEn: null,
     theme: DEFAULT_SHOP_THEME,
+    logoStyle: DEFAULT_LOGO_STYLE,
     updatedAt: new Date(0),
   }
   try {

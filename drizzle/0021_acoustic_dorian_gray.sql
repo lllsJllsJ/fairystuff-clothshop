@@ -1,0 +1,2 @@
+ALTER TABLE "shop_settings" ADD COLUMN "logo_style" text DEFAULT 'mark' NOT NULL;--> statement-breakpoint
+ALTER TABLE "shop_settings" ADD CONSTRAINT "shop_settings_logo_style_check" CHECK ("shop_settings"."logo_style" in ('mark', 'crown', 'castle'));

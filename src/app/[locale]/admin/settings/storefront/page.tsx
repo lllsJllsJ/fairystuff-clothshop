@@ -7,7 +7,9 @@ import { HeroSettings } from "@/components/settings/hero-settings"
 import { PopularSettings } from "@/components/settings/popular-settings"
 import { ShopContactsSettings } from "@/components/settings/workflow-settings"
 import { ThemeSettings } from "@/components/settings/theme-settings"
+import { LogoSettings } from "@/components/settings/logo-settings"
 import { resolveShopTheme } from "@/lib/themes"
+import { resolveLogoStyle } from "@/lib/logos"
 import { titleMetadata } from "@/lib/page-metadata"
 
 export const generateMetadata = titleMetadata(["settings.title", "settings.navStorefront"])
@@ -24,6 +26,11 @@ export default async function StorefrontSettingsPage({
   return (
     <>
       <ThemeSettings current={resolveShopTheme(settings.theme)} brandName={resolvedBrandName(settings)} />
+      <LogoSettings
+        current={resolveLogoStyle(settings.logoStyle)}
+        brandName={resolvedBrandName(settings)}
+        logoUrl={settings.logoUrl}
+      />
       <BrandSettings settings={settings} />
       <HeroSettings settings={settings} />
       <PopularSettings initial={popular} />

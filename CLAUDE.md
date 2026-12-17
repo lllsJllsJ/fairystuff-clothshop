@@ -134,6 +134,14 @@ reference.
   cached page. `@theme inline` values are not emitted as runtime variables —
   in custom CSS read the underlying token (e.g. `--heading-stack`, not
   `--font-heading`). See `DESIGN.md`.
+- **The storefront logo is a stored style id, never a URL.**
+  `shop_settings.logo_style` (`mark` default | `crown` | `castle`,
+  `src/lib/logos.ts`) is rendered by `components/shop/brand-logo.tsx`.
+  The artworks are static files in `public/logos/`. Render them with
+  next/image `unoptimized`: the custom loader (`src/lib/image-loader.ts`)
+  only knows R2 rendition widths and would rewrite their URLs to files
+  that don't exist. They already spell the brand name, so they replace the
+  text name, which becomes the alt text.
 
 ## Domain invariants (do not "fix" these)
 

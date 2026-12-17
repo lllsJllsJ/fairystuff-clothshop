@@ -29,6 +29,7 @@ import { popularProductIdsSchema } from "@/lib/validations/product"
 import { shopSaleSchema, type ShopSaleInput } from "@/lib/validations/sale"
 import { revalidateStorefront } from "@/app/[locale]/admin/products/revalidate"
 import { revalidateSettings, revalidateWholeSite } from "./revalidate"
+import { LOGO_STYLES } from "@/lib/logos"
 import { SHOP_THEMES } from "@/lib/themes"
 
 type Result = { ok: true } | { ok: false; error: string }
@@ -149,6 +150,27 @@ export async function saveShopTheme(theme: string): Promise<Result> {
     .insert(shopSettings)
     .values({ id: "default", theme: parsed.data })
     .onConflictDoUpdate({ target: shopSettings.id, set: { theme: parsed.data, updatedAt: new Date() } })
+
+  revalidateWholeSite()
+  return { ok: true }
+}
+
+/**
+ * Storefront logo style — `mark` (small mark + text name) or one of the
+ * ready-made artworks in public/logos/. Only an id is stored, never a URL,
+ * so a row can't point the storefront at an arbitrary image. The logo sits
+ * in the shop layout on every cached storefront page, so like the theme this
+ * revalidates the whole `[locale]` layout.
+ */
+export async function saveLogoStyle(style: string): Promise<Result> {
+  if (!(await owner())) return { ok: false, error: "forbidden" }
+  const parsed = z.enum(LOGO_STYLES).safeParse(style)
+  if (!parsed.success) return { ok: false, error: "invalid" }
+
+  await db
+    .insert(shopSettings)
+    .values({ id: "default", logoStyle: parsed.data })
+    .onConflictDoUpdate({ target: shopSettings.id, set: { logoStyle: parsed.data, updatedAt: new Date() } })
 
   revalidateWholeSite()
   return { ok: true }
