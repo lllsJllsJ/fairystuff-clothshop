@@ -131,7 +131,11 @@ reference.
   channel colours are deliberately theme-independent (`--status-*`,
   `--sale`, `--brand-*`). `saveShopTheme` revalidates the WHOLE `[locale]`
   layout (`revalidateWholeSite()`), because the theme is baked into every
-  cached page. `@theme inline` values are not emitted as runtime variables —
+  cached page. A layout revalidation takes the ROUTE PATTERN
+  (`revalidatePath("/[locale]", "layout")`), never a URL:
+  `revalidatePath("/th", "layout")` matches no cache tag and silently
+  clears nothing, so the change only shows after the 300 s ISR window.
+  `@theme inline` values are not emitted as runtime variables —
   in custom CSS read the underlying token (e.g. `--heading-stack`, not
   `--font-heading`). See `DESIGN.md`.
 - **The storefront logo is a stored style id, never a URL.**

@@ -25,19 +25,25 @@ import { revalidateStorefront } from "@/app/[locale]/admin/products/revalidate"
 export function revalidateSettings(): void {
   revalidateStorefront()
   for (const locale of routing.locales) {
-    // "layout" covers every Settings sub-page (storefront/catalog/orders/data).
-    revalidatePath(`/${locale}/admin/settings`, "layout")
     revalidatePath(`/${locale}/about`)
   }
+  // "layout" covers every Settings sub-page (storefront/catalog/orders/data).
+  // A layout is matched by its ROUTE PATTERN, never a URL (see below).
+  revalidatePath("/[locale]/admin/settings", "layout")
 }
 
 /**
  * Every page in every locale — for settings rendered by the ROOT [locale]
  * layout (the site theme), which no narrower path list can cover: a
  * product page, the cart, /track, and every admin screen all carry it.
+ *
+ * The path MUST be the route pattern `/[locale]`, not `/th` or `/en`.
+ * Next tags a cached page with its route file's layouts
+ * (`/[locale]/layout`, `/[locale]/(shop)/layout`, ...) plus its literal
+ * URL. `revalidatePath("/th", "layout")` becomes the tag `/th/layout`,
+ * which no page carries, so it cleared nothing and a theme/logo change
+ * waited out the 300 s ISR window instead. One call covers both locales.
  */
 export function revalidateWholeSite(): void {
-  for (const locale of routing.locales) {
-    revalidatePath(`/${locale}`, "layout")
-  }
+  revalidatePath("/[locale]", "layout")
 }

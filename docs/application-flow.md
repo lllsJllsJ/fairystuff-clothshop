@@ -2917,7 +2917,7 @@ Owner clicks Save ──▶ saveShopTheme(theme)          (server action)
                       (CHECK shop_settings_theme_check backs the enum in SQL)
                           │
                       revalidateWholeSite()
-                      = revalidatePath("/<locale>", "layout") for th + en
+                      = revalidatePath("/[locale]", "layout")  (both locales)
                           │
                       router.refresh() ──▶ admin re-renders in the new theme
 ```
@@ -2928,6 +2928,12 @@ theme is unchanged. The whole-site revalidation is deliberate — the theme is
 rendered by the ROOT `[locale]` layout, so every cached page (product pages,
 cart, `/track`, admin) carries it, which `revalidateSettings()`'s narrower path
 list would miss.
+The path is the ROUTE PATTERN `/[locale]`, not `/th` or `/en`. Next tags a
+cached page with its route file's layouts plus its URL, so
+`revalidatePath("/th", "layout")` matched no page and cleared nothing. Theme,
+logo and storefront-text saves then waited out the 300 s ISR window, which is
+why a new logo once showed in the tab (from the uncached admin page) but not
+on the home page.
 
 ## Theme Render — `<html data-theme>`
 
