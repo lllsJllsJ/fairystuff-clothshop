@@ -2965,6 +2965,14 @@ Render: (shop)/layout.tsx ──▶ getShopSettings() ──▶ resolveLogoStyle
           ├─▶ SiteHeader ──▶ <BrandLogo placement="header">
           └─▶ SiteFooter ──▶ <BrandLogo placement="footer">
                              (atelier: artwork on a light chip over the dark footer)
+
+Tab icon: [locale]/layout.tsx generateMetadata()
+          ──▶ logoIcons(style, logoUrl)
+                ├─ mark + uploaded logo ──▶ the uploaded logo
+                └─ otherwise ──▶ public/logos/icon-<style>.png  (+ apple-<style>.png)
+          ──▶ <link rel="icon"> + <link rel="apple-touch-icon"> on every
+              [locale] page, admin included. Root layout `metadata` gives the
+              root 404 the `mark` icons.
 ```
 
 Failure: a non-owner or an unknown style id is rejected before any write; a
@@ -2972,4 +2980,7 @@ database error shows the "Could not save settings" toast and the stored style
 is unchanged. A settings read failure renders the `mark` style (the
 `getShopSettings()` fallback). The artworks are served `unoptimized`, because
 the custom next/image loader only knows the R2 rendition widths and would
-rewrite their URLs to files that don't exist.
+rewrite their URLs to files that don't exist. There is deliberately no
+`app/favicon.ico` / `app/icon.*`: Next gives a file-based icon priority over
+`generateMetadata`, which would freeze the tab icon. Each style's icon has its
+own file name, so a switch is a new URL that browsers can't serve from cache.

@@ -96,6 +96,9 @@ Some colours carry meaning and must look the same in every theme:
   artwork (`public/logos/crown.webp`, `castle.webp`: transparent WebP, cut
   from a flat off-white background). The artworks hold their own colours, so
   on the atelier theme's dark footer they sit on a light `bg-card` chip.
+  Each style also has a simplified square tab icon (`public/logos/icon-*.png`,
+  192px, transparent) and home-screen icon (`apple-*.png`, 180px, solid
+  background), because the full artworks don't read at 16–32px.
 - **Settings option cards** (Theme, Logo) share
   `components/settings/choice-card.tsx`.
 - **Section headings** on the home page go through

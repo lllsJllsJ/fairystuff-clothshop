@@ -43,6 +43,36 @@ export function resolveLogoStyle(value: string | null | undefined): LogoStyle {
   return isLogoStyle(value) ? value : DEFAULT_LOGO_STYLE
 }
 
+export interface LogoIcons {
+  /** Browser tab icon (`<link rel="icon">`). */
+  icon: string
+  /** iOS/Android home-screen icon (`<link rel="apple-touch-icon">`). */
+  apple: string
+}
+
+/**
+ * Square tab / home-screen icons per style, simplified from the artwork so
+ * they read at 16-32px (public/logos/). `icon-*` is transparent 192px;
+ * `apple-*` is 180px on a solid background (iOS fills transparency with
+ * black). Each style has its own file name, so switching styles changes the
+ * URL and browsers can't keep showing a cached icon.
+ */
+export const LOGO_ICONS: Record<LogoStyle, LogoIcons> = {
+  mark: { icon: "/logos/icon-mark.png", apple: "/logos/apple-mark.png" },
+  crown: { icon: "/logos/icon-crown.png", apple: "/logos/apple-crown.png" },
+  castle: { icon: "/logos/icon-castle.png", apple: "/logos/apple-castle.png" },
+}
+
+/**
+ * The tab icon for the chosen style, matching the header: `mark` shows the
+ * owner's uploaded logo when there is one (as the header does), otherwise the
+ * sparkle; the artwork styles use their own simplified icon.
+ */
+export function logoIcons(style: LogoStyle, uploadedLogoUrl?: string | null): LogoIcons {
+  if (style === "mark" && uploadedLogoUrl) return { icon: uploadedLogoUrl, apple: uploadedLogoUrl }
+  return LOGO_ICONS[style]
+}
+
 /** The artwork for a style, or null for `mark` (which has none). */
 export function logoArtwork(style: LogoStyle): LogoArtwork | null {
   return style === "mark" ? null : LOGO_ARTWORK[style]

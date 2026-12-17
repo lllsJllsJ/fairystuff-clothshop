@@ -170,6 +170,7 @@ separate API service and no serverless cold start.
   name), **Princess crown**, or **Fairytale castle**. The two artworks are
   static transparent WebP files in `public/logos/` that replace the mark and
   the name in the header and footer. Stored in `shop_settings.logo_style`.
+  The browser tab icon and phone home-screen icon follow the same choice.
 - Owner-only user management (`/admin/users`): a searchable, filterable list
   of every account that can sign in, with role changes (`owner`/`staff` —
   there is no `customer` role), account deletion, manual email verification

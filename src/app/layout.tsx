@@ -1,6 +1,7 @@
-import type { Viewport } from "next"
+import type { Metadata, Viewport } from "next"
 
 import { DEFAULT_SHOP_THEME, THEME_BROWSER_COLOR } from "@/lib/themes"
+import { DEFAULT_LOGO_STYLE, LOGO_ICONS } from "@/lib/logos"
 
 import "./globals.css"
 
@@ -9,6 +10,12 @@ export const viewport: Viewport = {
   themeColor: THEME_BROWSER_COLOR[DEFAULT_SHOP_THEME],
   width: "device-width",
   initialScale: 1,
+}
+
+// Default tab icon for routes outside [locale] (the root 404). Every
+// [locale] page overrides it with the owner's logo choice.
+export const metadata: Metadata = {
+  icons: LOGO_ICONS[DEFAULT_LOGO_STYLE],
 }
 
 /**

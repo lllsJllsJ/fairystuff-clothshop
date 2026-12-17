@@ -7,17 +7,23 @@ import { routing } from "@/i18n/routing";
 import { getShopSettings, getShopTheme, resolvedBrandName } from "@/db/queries/settings";
 import { fontVariables } from "@/lib/fonts";
 import { THEME_BROWSER_COLOR } from "@/lib/themes";
+import { logoIcons, resolveLogoStyle } from "@/lib/logos";
 import { prerenderLocaleParams } from "@/lib/static-params";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
 
 // The title every page falls back to when it sets none of its own (pages
 // set theirs via lib/page-metadata.ts) — the owner's brand name, never a
-// hardcoded placeholder.
+// hardcoded placeholder. The tab icon follows the owner's logo choice
+// (lib/logos.ts). There must be no file-based icon (app/favicon.ico,
+// app/icon.*): Next gives those priority over this, so the setting would
+// silently stop working.
 export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getShopSettings();
   return {
-    title: resolvedBrandName(await getShopSettings()),
+    title: resolvedBrandName(settings),
     description: "เสื้อผ้าแฟชั่นสำหรับคุณ • A personal clothing label",
+    icons: logoIcons(resolveLogoStyle(settings.logoStyle), settings.logoUrl),
   };
 }
 

@@ -141,7 +141,11 @@ reference.
   next/image `unoptimized`: the custom loader (`src/lib/image-loader.ts`)
   only knows R2 rendition widths and would rewrite their URLs to files
   that don't exist. They already spell the brand name, so they replace the
-  text name, which becomes the alt text.
+  text name, which becomes the alt text. The browser tab icon follows the
+  same choice through `[locale]/layout.tsx`'s `generateMetadata`
+  (`logoIcons()`). **Never add `src/app/favicon.ico` or `app/icon.*`:**
+  Next gives file-based icons priority over metadata, so the tab icon would
+  silently stop following the setting.
 
 ## Domain invariants (do not "fix" these)
 
