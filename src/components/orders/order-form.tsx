@@ -87,8 +87,14 @@ export function OrderForm({
       customerName: order?.customerName ?? "",
       customerPhone: order?.customerPhone ?? "",
       customerAddress: order?.customerAddress ?? "",
-      // Blank (not 0) when unset — 0 means free shipping.
-      shippingCharged: order?.shippingCharged != null ? Number(order.shippingCharged) : "",
+      // A new order starts at 0 (free shipping), which the owner overwrites.
+      // An existing order shows what is stored, and a stored null stays
+      // blank (= to be confirmed); the owner can still blank a new one too.
+      shippingCharged: !order
+        ? 0
+        : order.shippingCharged != null
+          ? Number(order.shippingCharged)
+          : "",
       shippingCost: order ? Number(order.shippingCost) : 0,
       packingCost: order ? Number(order.packingCost) : 0,
       advertisingCost: order ? Number(order.advertisingCost) : 0,

@@ -235,7 +235,7 @@ separate API service and no serverless cold start.
     (catalogue) cost, and the customer's carrier + tracking number shown on
     their `/track/<code>` page. Shipping is two figures side by side:
     **Shipping customer paid** (revenue — shown on the receipt and track
-    page; blank = "to be confirmed", 0 = free shipping) and **Shipping we
+    page; a new order starts at 0 = free shipping, blank = "to be confirmed") and **Shipping we
     paid** (private cost), with the **Shipping net** between them in the
     summary; profit counts the first as income and the second as a cost.
 

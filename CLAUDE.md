@@ -190,8 +190,12 @@ reference.
   is what the CUSTOMER paid (revenue, public, on the receipt and `/track`);
   `orders.shippingCost` is what the SHOP paid the carrier (private cost).
   `shippingCharged` is nullable on purpose: `null` = not set yet (track says
-  "to be confirmed"), `0` = free shipping (track says "Free") — never
-  default it to 0. Packing is a shop cost only and is never charged.
+  "to be confirmed"), `0` = free shipping (track says "Free"). The column
+  has no DB default and stays nullable. Only the admin NEW-order form
+  pre-fills 0, at the owner's request; the owner can overwrite it or blank it.
+  Guest checkout still inserts null, because the shop hasn't quoted shipping
+  yet. An existing null order still shows blank. Packing is a shop cost only
+  and is never charged.
 - **The price a customer pays is the EFFECTIVE price, and it is computed in
   exactly one place.** `src/db/queries/pricing.ts#priceColumns` /
   `effectivePriceSql` derive it in SQL: the product's own discount

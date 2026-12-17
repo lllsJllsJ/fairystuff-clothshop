@@ -1221,7 +1221,8 @@ computes `orders.itemsTotal`/`itemsCost` from the inserted line items.
                        ▼
                              db.transaction(async tx => {
                                insert orders (preorderCode, shippingCharged
-                                 [customer paid; null = unset] / shippingCost
+                                 [customer paid; form pre-fills 0,
+                                 blank -> null = unset] / shippingCost
                                  [we paid] / packing / advertising / carrier /
                                  trackingNo / status / note)
                                insert orderItems[] (snapshotted product
