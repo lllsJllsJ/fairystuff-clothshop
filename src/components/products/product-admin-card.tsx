@@ -29,7 +29,7 @@ export function ProductAdminCard({
   return (
     <Link
       href={`/admin/products/${product.id}/edit`}
-      className="group flex flex-col overflow-hidden border border-border bg-card transition-shadow hover:shadow-md"
+      className="group flex flex-col overflow-hidden surface transition-shadow hover:shadow-md"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-muted">
         {cover ? (

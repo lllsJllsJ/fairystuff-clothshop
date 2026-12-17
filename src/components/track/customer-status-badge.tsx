@@ -1,11 +1,11 @@
 import type { CustomerOrderStage } from "@/lib/order-status"
 
 const styles: Record<CustomerOrderStage, string> = {
-  received: "bg-secondary text-secondary-foreground",
-  preparing: "bg-warning text-warning-foreground",
-  shipping: "bg-primary text-primary-foreground",
-  complete: "bg-[var(--pastel-green)] text-white",
-  cancelled: "bg-destructive text-destructive-foreground",
+  received: "bg-[var(--status-new-soft)] text-[var(--status-new-fg)]",
+  preparing: "bg-[var(--status-packaging-soft)] text-[var(--status-packaging-fg)]",
+  shipping: "bg-[var(--status-shipping-soft)] text-[var(--status-shipping-fg)]",
+  complete: "bg-[var(--status-complete-soft)] text-[var(--status-complete-fg)]",
+  cancelled: "bg-[var(--status-cancelled-soft)] text-[var(--status-cancelled-fg)]",
   refunded: "bg-muted text-muted-foreground",
 }
 

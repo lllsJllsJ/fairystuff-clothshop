@@ -6,19 +6,19 @@ import { cn } from "@/lib/utils"
 import type { ProductAudience, ProductKind } from "@/lib/product-taxonomy"
 
 /**
- * Storefront flags, all on DESIGN.md §4's "Alert Badge" shape (4px radius,
- * bold 12px label). Colour carries meaning, not decoration:
+ * Storefront flags — small pills (`--radius-badge-sm`), bold 12px label.
+ * Colour carries meaning, not decoration:
  *   - Sale -20%    Sale Red, filled (a discount is running — the loudest flag)
- *   - New in       Warning Yellow (time-sensitive promotion)
- *   - Popular      Brand Fuchsia outline on the card surface (the owner's
- *                  pick) — outlined so it can't be mistaken for the filled
+ *   - New in       Butter yellow (time-sensitive promotion)
+ *   - Popular      Brand pink text on a frosted white pill (the owner's
+ *                  pick) — light so it can't be mistaken for the filled
  *                  Set/Full set flag it often sits next to
- *   - Set/Full set Brand Fuchsia (what you're buying)
- *   - Kids / Adults & Kids   Sky Blue tint (who it's for)
+ *   - Set/Full set Brand primary, filled (what you're buying)
+ *   - Kids / Adults & Kids   Secondary tint (who it's for)
  *   - Unavailable  Foreground/white (informational)
  */
 
-const BADGE = "inline-flex items-center px-2 py-1 text-small font-bold"
+const BADGE = "inline-flex items-center px-2.5 py-1 text-[12px] leading-none font-bold"
 const BADGE_RADIUS = { borderRadius: "var(--radius-badge-sm)" }
 
 export function UnavailableBadge({ className }: { className?: string }) {
@@ -50,11 +50,11 @@ export function SaleBadge({
   )
 }
 
-/** "New in" flag — DESIGN.md's Warning Yellow alert badge, unmodified. */
+/** "New in" flag — butter yellow. */
 export function NewBadge({ className }: { className?: string }) {
   const t = useTranslations()
   return (
-    <span className={cn(BADGE, "bg-warning text-warning-foreground", className)} style={BADGE_RADIUS}>
+    <span className={cn(BADGE, "bg-[var(--butter)] text-[var(--butter-foreground)]", className)} style={BADGE_RADIUS}>
       {t("shop.newBadge")}
     </span>
   )
@@ -65,7 +65,7 @@ export function PopularBadge({ className }: { className?: string }) {
   const t = useTranslations()
   return (
     <span
-      className={cn(BADGE, "gap-1 border border-primary bg-card text-primary", className)}
+      className={cn(BADGE, "gap-1 bg-card/90 text-primary-deep shadow-[var(--shadow-raised-xs)] backdrop-blur-sm", className)}
       style={BADGE_RADIUS}
     >
       <Flame className="size-3.5" aria-hidden />
@@ -101,7 +101,7 @@ export function AudienceBadge({
   if (audience === "adult") return null
   return (
     <span
-      className={cn(BADGE, "bg-[#e3f0fe] text-[#1d5fa8] dark:bg-[#10263f] dark:text-[#9cc8fb]", className)}
+      className={cn(BADGE, "bg-secondary text-secondary-foreground", className)}
       style={BADGE_RADIUS}
     >
       {audience === "kids" ? t("shop.kidsBadge") : t("shop.bothBadge")}

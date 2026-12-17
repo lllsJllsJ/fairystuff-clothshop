@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 
 import { routing } from "@/i18n/routing";
-import { getShopSettings, resolvedBrandName } from "@/db/queries/settings";
+import { getShopSettings, getShopTheme, resolvedBrandName } from "@/db/queries/settings";
 import { fontVariables } from "@/lib/fonts";
+import { THEME_BROWSER_COLOR } from "@/lib/themes";
 import { prerenderLocaleParams } from "@/lib/static-params";
 import { Providers } from "@/components/providers";
 import { Toaster } from "@/components/ui/sonner";
@@ -18,6 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
     title: resolvedBrandName(await getShopSettings()),
     description: "เสื้อผ้าแฟชั่นสำหรับคุณ • A personal clothing label",
   };
+}
+
+// Mobile address-bar colour follows the owner's theme.
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: THEME_BROWSER_COLOR[await getShopTheme()] };
 }
 
 /**
@@ -81,7 +87,7 @@ export default async function LocaleLayout({
   //
   // src/app/[locale]/admin/layout.tsx re-provides the FULL bundle for the
   // admin subtree, so admin client components are unaffected.
-  const messages = await getMessages();
+  const [messages, theme] = await Promise.all([getMessages(), getShopTheme()]);
   const publicMessages = Object.fromEntries(
     Object.entries(messages).filter(([ns]) => PUBLIC_NAMESPACES.has(ns)),
   );
@@ -93,7 +99,12 @@ export default async function LocaleLayout({
     // dynamic read. Rendering it here puts the correct `lang` into the
     // PRERENDERED bytes, which is what crawlers and screen readers read.
     // See the long comment in src/app/layout.tsx.
-    <html lang={locale} className={`${fontVariables} h-full antialiased`}>
+    //
+    // `data-theme` is the owner's chosen look (Settings -> Storefront ->
+    // Theme); every token in globals.css keys off it. It is read from
+    // shop_settings at render time, so it is baked into the ISR output and
+    // changes when saveShopTheme revalidates the whole [locale] layout.
+    <html lang={locale} data-theme={theme} className={`${fontVariables} h-full antialiased`}>
       <body className="bg-background text-foreground min-h-full">
         <NextIntlClientProvider messages={publicMessages}>
           <Providers>{children}</Providers>

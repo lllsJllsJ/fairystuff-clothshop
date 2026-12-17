@@ -101,9 +101,9 @@ export default async function TrackOrderPage({
         {lineHref && <p className="text-small text-muted-foreground">{t("desktopHint")}</p>}
       </div>
 
-      <section className="mt-8 border border-border bg-card p-5">
+      <section className="mt-8 surface p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="font-bold">{t("status")}</h2>
+          <h2 className="text-h4">{t("status")}</h2>
           <CustomerStatusBadge stage={stage} label={statusLabel} />
         </div>
 
@@ -113,7 +113,7 @@ export default async function TrackOrderPage({
               <StatusStepper stage={stage} labels={stepLabels} />
             </div>
             <div className="mt-6 border-t border-border pt-4">
-              <h3 className="font-bold">{t(STAGE_TITLE_KEY[stage])}</h3>
+              <h3 className="text-subtitle font-bold">{t(STAGE_TITLE_KEY[stage])}</h3>
               <p className="mt-1 text-body text-muted-foreground">{t(STAGE_BODY_KEY[stage])}</p>
               {stage === "preparing" && leadTime && (
                 <p className="mt-3 inline-block bg-warning/15 px-3 py-1.5 text-body font-bold text-foreground">
@@ -133,8 +133,8 @@ export default async function TrackOrderPage({
         <ParcelCard carrier={order.shippingCarrier} trackingNo={order.trackingNo} />
       )}
 
-      <section className="mt-4 border border-border bg-card p-5">
-        <h2 className="font-bold">{t("timelineTitle")}</h2>
+      <section className="mt-4 surface p-5">
+        <h2 className="text-h4">{t("timelineTitle")}</h2>
         <div className="mt-3">
           <OrderTimeline
             orderDate={order.orderDate}
@@ -147,8 +147,8 @@ export default async function TrackOrderPage({
         </div>
       </section>
 
-      <section className="mt-4 border border-border bg-card p-5">
-        <h2 className="font-bold">{t("items")}</h2>
+      <section className="mt-4 surface p-5">
+        <h2 className="text-h4">{t("items")}</h2>
         <div className="mt-3 divide-y divide-border">
           {order.items.map((item) => (
             <div key={item.id} className="flex justify-between gap-4 py-3">
@@ -195,16 +195,16 @@ export default async function TrackOrderPage({
         </div>
       </section>
 
-      <section className="mt-4 border border-border bg-card p-5">
-        <h2 className="font-bold">{t("delivery")}</h2>
+      <section className="mt-4 surface p-5">
+        <h2 className="text-h4">{t("delivery")}</h2>
         <p className="mt-2 text-body">{order.customerName}</p>
         {order.customerPhone && <p className="text-body">{order.customerPhone}</p>}
         {order.customerAddress && <p className="whitespace-pre-line text-body text-muted-foreground">{order.customerAddress}</p>}
       </section>
 
       {order.note && (
-        <section className="mt-4 border border-border bg-card p-5">
-          <h2 className="font-bold">{t("note")}</h2>
+        <section className="mt-4 surface p-5">
+          <h2 className="text-h4">{t("note")}</h2>
           <p className="mt-2 whitespace-pre-wrap text-body text-muted-foreground">{order.note}</p>
         </section>
       )}

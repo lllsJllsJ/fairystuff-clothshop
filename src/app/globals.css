@@ -4,14 +4,22 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Theme variants — `pastel:bg-white atelier:bg-transparent`. The active theme
+ * is `<html data-theme>` (src/lib/themes.ts, set by [locale]/layout.tsx).
+ * Reach for these only for STRUCTURAL differences (a floating header vs a
+ * bar, a card shell vs a bare photo); colours, fonts, radii, and shadows are
+ * tokens below and switch on their own.
+ */
+@custom-variant pastel (&:where([data-theme="pastel"] *));
+@custom-variant atelier (&:where([data-theme="atelier"] *));
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-noto-tc), var(--font-noto-thai), system-ui,
-    -apple-system, sans-serif;
+  --font-sans: var(--font-anuphan), system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-noto-tc), var(--font-noto-thai), system-ui,
-    -apple-system, sans-serif;
+  --font-heading: var(--heading-stack);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,152 +56,78 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-deep: var(--primary-deep);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --color-surface-tint: var(--surface-tint);
 
   /*
-   * Radius scale — DESIGN.md §5. 0px is the DEFAULT for buttons, inputs,
-   * cards, and navigation (the base-nova primitives all derive their corners
-   * from --radius-sm/md/lg/xl/2xl/3xl/4xl, so each is pinned to 0 here rather
-   * than carstockpro's multiplier formula, which would collapse --radius-sm
-   * to 0 too and make it useless for badges). The named tokens below
-   * (--radius-badge-sm / --radius-promo / --radius-pill / --radius-full) are
-   * the deliberate exceptions and are opted into per-component, never the
-   * default.
+   * Radius scale — per theme (see the token blocks below). The base-nova
+   * primitives derive their corners from --radius-sm … --radius-4xl, so
+   * pointing these at theme tokens re-rounds every primitive at once.
    */
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
-  --radius-3xl: 0px;
-  --radius-4xl: 0px;
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-2xl: var(--r-2xl);
+  --radius-3xl: var(--r-3xl);
+  --radius-4xl: var(--r-4xl);
 
   /*
-   * Type scale — DESIGN.md §3. Declared as Tailwind v4 --text-* theme keys
-   * so `text-h1` … `text-link` are real utilities (paired line-height via
-   * the --text-*--line-height convention). Weight is applied separately
-   * with the standard `font-normal` / `font-bold` utilities.
+   * Type scale. Real utilities (`text-h1` … `text-link`) with paired line
+   * heights; Thai needs the generous leading for stacked tone marks. Weight
+   * is applied separately (`font-bold`, or `font-display` for headings).
    */
-  --text-h1: 32px;
-  --text-h1--line-height: 45.7px;
-  --text-h2: 28px;
-  --text-h2--line-height: 40px;
+  --text-h1: 40px;
+  --text-h1--line-height: 1.2;
+  --text-h2: 32px;
+  --text-h2--line-height: 1.25;
   --text-h3: 24px;
-  --text-h3--line-height: 34.3px;
+  --text-h3--line-height: 1.3;
   --text-h4: 20px;
-  --text-h4--line-height: 28.6px;
-  --text-subtitle: 16px;
-  --text-subtitle--line-height: 22.9px;
-  --text-body: 14px;
-  --text-body--line-height: 20px;
-  --text-small: 12px;
-  --text-small--line-height: 17.1px;
-  --text-link: 16px;
-  --text-link--line-height: 22.9px;
+  --text-h4--line-height: 1.4;
+  --text-subtitle: 17px;
+  --text-subtitle--line-height: 1.55;
+  --text-body: 15px;
+  --text-body--line-height: 1.6;
+  --text-small: 13px;
+  --text-small--line-height: 1.5;
+  --text-link: 15px;
+  --text-link--line-height: 1.5;
 }
 
 /*
- * clothshop design tokens — Sanrio Gift Gate system (see DESIGN.md).
- * Supersedes plan §8 ("Editorial Atelier") in full: this is the
- * authoritative palette, typography, and radius for every surface.
- *
- * Light theme only — no .dark block. The @theme inline -> var(--x)
- * indirection above is kept so a dark theme could be layered on later
- * without touching component classes.
+ * ── Shared tokens (both themes) ─────────────────────────────────────────────
  */
 :root {
-  /* Radius base. 0px = default sharp aesthetic (buttons/inputs/cards/nav).
-     Non-default exceptions are separate named tokens, applied explicitly. */
-  --radius: 0px;
-  --radius-badge-sm: 4px; /* small badges / alerts */
-  --radius-promo: 12px; /* promotional cards */
-  --radius-pill: 16px; /* category pill badges */
-  --radius-full: 50%; /* circular elements (avatars) */
+  --radius: var(--r-lg);
+  --radius-pill: 999px;
+  --radius-full: 50%;
 
-  /* Surfaces */
-  --background: #ffffff;
-  --foreground: #333333;
-  --card: #ffffff;
-  --card-foreground: #333333;
-  --popover: #ffffff;
-  --popover-foreground: #333333;
-  --surface-subtle: #fafafa;
-
-  /* Brand primary — fuchsia */
-  --primary: #ef4c7f;
-  --primary-hover: #ec2f7a;
-  --primary-active: #d93f6b;
-  --primary-foreground: #ffffff;
-
-  /* Secondary / link — sky blue */
-  --secondary: #337ab7;
-  --secondary-foreground: #ffffff;
-  --link: #337ab7;
-  --link-hover: #1a5c8c;
-
-  /* Muted + accent (dropdown hover, subtle fills) */
-  --muted: #fafafa;
-  --muted-foreground: #a1a1a1;
-  --accent: #fafafa;
-  --accent-foreground: #333333;
-
-  /* Feedback */
   --destructive: #dc2626;
   --destructive-foreground: #ffffff;
   /* Discount pricing — a hot red that reads as "deal" and stays distinct
-     from the pink brand primary (sale price, -% badges, sale banner). */
+     from either theme's pink (sale price, -% badges, sale banner). */
   --sale: #d7262e;
   --sale-foreground: #ffffff;
   --sale-soft: #fdecec;
   --sale-deep: #a8161d; /* sale banner ticker strip */
+  --warning: #fdc500;
+  --warning-foreground: #3a2a14;
+  /* "New" flag + hero sticker — a soft butter yellow, dark readable text. */
+  --butter: #fff1b8;
+  --butter-foreground: #5c4a10;
 
-  /* Contact channels — their own brand colours, so each is recognisable
-     at a glance (contact section + footer). */
+  /* Contact channels — their own brand colours, recognisable at a glance. */
   --brand-line: #06c755;
   --brand-facebook: #1877f2;
   --brand-instagram: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%);
 
-  /* Footer — steps down from Brand Fuchsia (the contact band) through two
-     deeper pinks, so the page ends in brand colour, never a grey surface.
-     White text on each (≥ 4:1). */
-  --footer-bg: #d93f6b;
-  --footer-bar: #bf3460;
-  --warning: #fdc500;
-  --warning-foreground: #333333;
-
-  /* Borders + form controls */
-  --border: #cccccc;
-  --border-lighter: #dddddd;
-  --input: #cccccc;
-  --ring: #337ab7;
-
-  /* Sanrio-system accent colors, available for category/promo surfaces */
-  --accent-sky: #3493fb;
-  --soft-mint: #aadddd;
-  --pastel-green: #aabbaa;
-  --warm-brown: #765d57;
-
-  /* Charts — drawn from the accent palette */
-  --chart-1: #ef4c7f;
-  --chart-2: #337ab7;
-  --chart-3: #3493fb;
-  --chart-4: #aadddd;
-  --chart-5: #765d57;
-
-  /* Admin sidebar / nav — fuchsia bar per DESIGN §4 Main Navigation Bar */
-  --sidebar: #ef4c7f;
-  --sidebar-foreground: #ffffff;
-  --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #ef4c7f;
-  --sidebar-accent: rgba(255, 255, 255, 0.1);
-  --sidebar-accent-foreground: #ffffff;
-  --sidebar-border: #ec2f7a;
-  --sidebar-ring: #ffffff;
-
-  /* Spacing scale — DESIGN.md §5, base unit 4px */
+  /* Spacing scale — base unit 4px */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -206,16 +140,7 @@
   --space-10: 120px;
   --space-11: 140px;
 
-  /* Shadow / elevation levels — DESIGN.md §6 */
-  --shadow-base: none;
-  --shadow-raised-xs: rgba(0, 0, 0, 0.06) 0px 2px 6px 0px;
-  --shadow-raised-sm: rgba(0, 0, 0, 0.1) 3px 4px 6px -1px,
-    rgba(0, 0, 0, 0.06) 0px 2px 4px -1px, rgba(0, 0, 0, 0.06) -1px -2px 4px -1px;
-  --shadow-raised-md: rgba(0, 0, 0, 0.03) 8px 8px 8px 0px,
-    rgba(0, 0, 0, 0.03) -2px 8px 8px 0px;
-  --shadow-raised-lg: rgba(0, 0, 0, 0.08) 0px 10px 20px 0px;
-
-  /* Z-index ladder — DESIGN.md §6 */
+  /* Z-index ladder */
   --z-base: 1;
   --z-raised: 2;
   --z-sticky: 3;
@@ -224,6 +149,278 @@
   --z-modal-backdrop: 15;
   --z-modal: 20;
   --z-tooltip: 25;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /*
+   * Order status palette — the same in every theme, because a status colour
+   * carries meaning (the owner and customers learn "green = done"). Each
+   * status has a SOLID (white icon on it, ≥ 3:1 — track stepper dots), a
+   * SOFT background, and a FG text colour that reads ≥ 4.5:1 on that soft.
+   */
+  --status-new: #7a5fd0;
+  --status-new-soft: #ece6ff;
+  --status-new-fg: #4f3a9c;
+  --status-paid: #2f86b8;
+  --status-paid-soft: #dff0fa;
+  --status-paid-fg: #1d5f80;
+  --status-preorder: #c0742a;
+  --status-preorder-soft: #fdebd8;
+  --status-preorder-fg: #82450f;
+  --status-packaging: #b88a00;
+  --status-packaging-soft: #fff3c4;
+  --status-packaging-fg: #6b5200;
+  --status-shipping: #cf3a74;
+  --status-shipping-soft: #ffe1ec;
+  --status-shipping-fg: #a4285a;
+  --status-complete: #2f8f61;
+  --status-complete-soft: #dcf3e6;
+  --status-complete-fg: #1f6b45;
+  --status-cancelled-soft: #fde2e2;
+  --status-cancelled-fg: #a61b1b;
+  --success: #2f8f61;
+}
+
+/*
+ * ── Theme: Playful pastel (default) ─────────────────────────────────────────
+ * Blush background, candy pink with lilac + mint accents, rounded display
+ * type, soft white cards that float on the page. Also the fallback when no
+ * data-theme is set (e.g. not-found, global-error).
+ */
+:root,
+[data-theme="pastel"] {
+  --heading-stack: var(--font-fredoka), var(--font-mali), var(--font-anuphan), system-ui, sans-serif;
+  --heading-weight: 700;
+  --heading-tracking: -0.01em;
+
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --r-2xl: 26px;
+  --r-3xl: 32px;
+  --r-4xl: 44px;
+  --radius-badge-sm: 999px;
+  --radius-promo: 32px;
+  --panel-radius: 22px;
+  --card-radius: 26px;
+  --media-radius: 20px;
+
+  /* Surfaces */
+  --background: #fff7fa;
+  --foreground: #3a2a3d;
+  --card: #ffffff;
+  --card-foreground: #3a2a3d;
+  --popover: #ffffff;
+  --popover-foreground: #3a2a3d;
+  --surface-tint: #efe9ff; /* lilac — story panel, soft sections */
+
+  /* Brand — candy pink. #cf3a74 keeps white button text ≥ 4.5:1;
+     --primary-deep is the pink used AS TEXT on tinted surfaces. */
+  --primary: #cf3a74;
+  --primary-hover: #b92f66;
+  --primary-active: #a4285a;
+  --primary-foreground: #ffffff;
+  --primary-soft: #ffe1ec;
+  --primary-deep: #b42d63;
+
+  --secondary: #efe9ff;
+  --secondary-foreground: #5b43b0;
+  --link: #b42d63;
+  --link-hover: #8e2150;
+
+  --muted: #fdeef4;
+  --muted-foreground: #7a6680;
+  --accent: #fff0f5;
+  --accent-foreground: #3a2a3d;
+
+  --border: #f3dbe5;
+  --border-lighter: #f7e6ed;
+  --input: #ecd3de;
+  --ring: #e889ad;
+
+  /* Category / collection tiles cycle through these */
+  --tile-1: #ffe1ec;
+  --tile-1-foreground: #8e2150;
+  --tile-2: #efe9ff;
+  --tile-2-foreground: #4f3a9c;
+  --tile-3: #e3f7ef;
+  --tile-3-foreground: #1f5b45;
+
+  --hero-bg:
+    radial-gradient(60% 80% at 10% 10%, #ffd3e3 0%, transparent 60%),
+    radial-gradient(50% 70% at 90% 20%, #e3d8ff 0%, transparent 60%),
+    radial-gradient(60% 70% at 60% 100%, #d4f5e8 0%, transparent 60%),
+    #fff0f6;
+  --hero-accent: linear-gradient(90deg, #cf3a74, #9a5fe0);
+
+  --contact-bg: linear-gradient(120deg, #cf3a74 0%, #b24597 55%, #7a55cf 100%);
+  --contact-foreground: #ffffff;
+
+  --header-bg: rgb(255 255 255 / 0.72);
+  --header-border: #ffffff;
+
+  --footer-bg: #fff0f6;
+  --footer-foreground: #3a2a3d;
+  --footer-muted: #7a6680;
+  --footer-rule: #f3dbe5;
+
+  /* Shadows — pink-tinted, soft */
+  --shadow-base: none;
+  --shadow-raised-xs: 0 2px 8px -4px rgb(180 45 99 / 0.25);
+  --shadow-raised-sm: 0 6px 18px -10px rgb(180 45 99 / 0.35);
+  --shadow-raised-md: 0 14px 34px -20px rgb(120 60 100 / 0.45);
+  --shadow-raised-lg: 0 24px 50px -24px rgb(120 60 100 / 0.5);
+  --panel-shadow: 0 10px 30px -24px rgb(120 60 100 / 0.45);
+  --card-shadow: 0 10px 30px -22px rgb(120 60 100 / 0.5);
+  --card-shadow-hover: 0 20px 40px -22px rgb(207 58 116 / 0.55);
+
+  --chart-1: #cf3a74;
+  --chart-2: #9a7ae6;
+  --chart-3: #4cbf98;
+  --chart-4: #f3a24f;
+  --chart-5: #5aa7e0;
+
+  /* Admin sidebar — white rail, pink active pill */
+  --sidebar: #ffffff;
+  --sidebar-foreground: #3a2a3d;
+  --sidebar-primary: #ffe1ec;
+  --sidebar-primary-foreground: #b42d63;
+  --sidebar-accent: #fff0f5;
+  --sidebar-accent-foreground: #3a2a3d;
+  --sidebar-border: #f3dbe5;
+  --sidebar-ring: #e889ad;
+}
+
+/*
+ * ── Theme: Soft atelier ─────────────────────────────────────────────────────
+ * Warm cream, dusty rose, plum ink, an elegant serif for headings. Photos sit
+ * bare on the page (no card shell); quieter, boutique-label feel.
+ */
+[data-theme="atelier"] {
+  --heading-stack: var(--font-cormorant), var(--font-noto-serif-thai), Georgia, serif;
+  --heading-weight: 600;
+  --heading-tracking: 0;
+
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-lg: 10px;
+  --r-xl: 16px;
+  --r-2xl: 20px;
+  --r-3xl: 26px;
+  --r-4xl: 36px;
+  --radius-badge-sm: 999px;
+  --radius-promo: 28px;
+  --panel-radius: 16px;
+  --card-radius: 18px;
+  --media-radius: 18px;
+
+  --background: #fbf7f2;
+  --foreground: #2b2228;
+  --card: #ffffff;
+  --card-foreground: #2b2228;
+  --popover: #ffffff;
+  --popover-foreground: #2b2228;
+  --surface-tint: #f3dfe2; /* blush — story panel, soft sections */
+
+  --primary: #a84d6f;
+  --primary-hover: #964364;
+  --primary-active: #82395a;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f3dfe2;
+  --primary-deep: #8a3c5a;
+
+  --secondary: #f4ece3;
+  --secondary-foreground: #2b2228;
+  --link: #8a3c5a;
+  --link-hover: #6d2e47;
+
+  --muted: #f4ece3;
+  --muted-foreground: #6e6168;
+  --accent: #f4ece3;
+  --accent-foreground: #2b2228;
+
+  --border: #e7dcd2;
+  --border-lighter: #efe6dd;
+  --input: #dccfc3;
+  --ring: #c98aa2;
+
+  --tile-1: #f3dfe2;
+  --tile-1-foreground: #6d2e47;
+  --tile-2: #e9e4da;
+  --tile-2-foreground: #4b4036;
+  --tile-3: #dfe5d9;
+  --tile-3-foreground: #3c4a35;
+
+  --hero-bg: transparent;
+  --hero-accent: linear-gradient(90deg, #a84d6f, #a84d6f);
+
+  --contact-bg: #f3dfe2;
+  --contact-foreground: #2b2228;
+
+  --header-bg: rgb(251 247 242 / 0.88);
+  --header-border: #e7dcd2;
+
+  --footer-bg: #2b2228;
+  --footer-foreground: #e9dfd9;
+  --footer-muted: #b3a4aa;
+  --footer-rule: rgb(255 255 255 / 0.1);
+
+  --shadow-base: none;
+  --shadow-raised-xs: 0 1px 3px rgb(43 34 40 / 0.08);
+  --shadow-raised-sm: 0 6px 16px -10px rgb(43 34 40 / 0.25);
+  --shadow-raised-md: 0 18px 40px -24px rgb(80 40 55 / 0.35);
+  --shadow-raised-lg: 0 30px 60px -30px rgb(80 40 55 / 0.35);
+  --panel-shadow: none;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+
+  --chart-1: #a84d6f;
+  --chart-2: #8a9a7b;
+  --chart-3: #c79a6b;
+  --chart-4: #7b6f9e;
+  --chart-5: #d8a7b5;
+
+  /* Admin sidebar — cream rail, ink active pill */
+  --sidebar: #f4ece3;
+  --sidebar-foreground: #2b2228;
+  --sidebar-primary: #2b2228;
+  --sidebar-primary-foreground: #fbf7f2;
+  --sidebar-accent: #ece2d7;
+  --sidebar-accent-foreground: #2b2228;
+  --sidebar-border: #e7dcd2;
+  --sidebar-ring: #c98aa2;
+}
+
+/*
+ * ── Shared component utilities ──────────────────────────────────────────────
+ */
+
+/* Display type: the active theme's heading face, weight, and tracking. */
+@utility font-display {
+  /* --heading-stack, not --font-heading: `@theme inline` values are inlined
+     into utilities, never emitted as runtime variables. */
+  font-family: var(--heading-stack);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--heading-tracking);
+}
+
+/* A raised panel (forms, settings sections, receipts, summaries). */
+@utility surface {
+  border: 1px solid var(--border);
+  background-color: var(--card);
+  border-radius: var(--panel-radius);
+  box-shadow: var(--panel-shadow);
+}
+
+/* Small uppercase/spaced section label above a heading. */
+@utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary-deep);
 }
 
 @layer base {
@@ -237,17 +434,33 @@
     @apply font-sans;
   }
   h1 {
-    @apply text-h1 font-bold;
+    @apply text-h1 font-display;
   }
   h2 {
-    @apply text-h2 font-bold;
+    @apply text-h2 font-display;
   }
   h3 {
-    @apply text-h3 font-bold;
+    @apply text-h3 font-display;
   }
   h4 {
-    @apply text-h4 font-bold;
+    @apply text-h4 font-display;
   }
+  ::selection {
+    background: var(--primary-soft);
+    color: var(--foreground);
+  }
+}
+
+/*
+ * Thai display leading. Stacked marks (เสื้อ = sara ue + mai tho) rise far
+ * above the Latin cap height, so the tight leading the big headings use for
+ * Latin lets the first line climb into whatever sits above it (the hero's
+ * brand chip). Unlayered on purpose: it must beat the per-component
+ * `leading-*` utilities, but only on Thai pages — English keeps its tight,
+ * editorial leading.
+ */
+:lang(th) :is(h1, h2, h3) {
+  line-height: 1.45;
 }
 
 /* Print styles — used for PDF export of reports (Thai renders natively) */

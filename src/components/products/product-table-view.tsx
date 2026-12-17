@@ -45,7 +45,7 @@ export function ProductTableView({
   const pageAvailable = pageVariants.filter((v) => v.isAvailable).length
 
   return (
-    <div className="overflow-x-auto border border-border bg-card">
+    <div className="overflow-x-auto surface">
       <Table>
         <TableHeader>
           <TableRow>

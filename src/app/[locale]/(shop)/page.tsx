@@ -17,8 +17,10 @@ import { ProductGrid } from "@/components/shop/product-grid"
 import { CollectionStrip } from "@/components/shop/collection-strip"
 import { QuickFilterRail } from "@/components/shop/quick-filter-rail"
 import { AudienceEntry } from "@/components/shop/audience-entry"
+import { SectionHeading } from "@/components/shop/section-heading"
+import { Button } from "@/components/ui/button"
 import { Link } from "@/i18n/navigation"
-import { heroImageUrl, isHeroImageKey } from "@/lib/brand-image-keys"
+import { MAX_HERO_IMAGES, heroImageUrl, isHeroImageKey } from "@/lib/brand-image-keys"
 import { MAX_POPULAR_PRODUCTS } from "@/lib/product-taxonomy"
 import { prerenderLocaleParams } from "@/lib/static-params"
 
@@ -81,6 +83,12 @@ async function safeGetPublicCharacters(): Promise<PublicCharacterFacet[]> {
   }
 }
 
+/** Up to `limit` distinct product cover photos, in list order. */
+function productCoverImages(rows: PublicProductListResult["rows"], limit: number): string[] {
+  const urls = rows.map((row) => row.coverImageUrl).filter((url): url is string => Boolean(url))
+  return [...new Set(urls)].slice(0, limit)
+}
+
 /** Codes of the products added recently enough to be flagged "New". */
 function recentlyAddedCodes(rows: PublicProductListResult["rows"]): Set<string> {
   const cutoff = Date.now() - NEW_BADGE_DAYS * MS_PER_DAY
@@ -112,7 +120,12 @@ export default async function HomePage({
   // unreachable during a build) means no section at all, not an empty grid.
   const hasPopular = popular.rows.length > 0
   const shopSale = activeShopSale(settings)
-  const heroImages = settings.heroImageKeys.filter(isHeroImageKey).map(heroImageUrl)
+  // The owner's hero photos; until some are uploaded, the first few product
+  // cover photos stand in so the hero and story never show an empty frame.
+  const ownerHeroImages = settings.heroImageKeys.filter(isHeroImageKey).map(heroImageUrl)
+  const heroImages = ownerHeroImages.length
+    ? ownerHeroImages
+    : productCoverImages([...popular.rows, ...featured.rows], MAX_HERO_IMAGES)
 
   return (
     <>
@@ -124,22 +137,14 @@ export default async function HomePage({
       />
 
       {hasPopular && (
-        <section aria-labelledby="popular-heading" className="bg-background">
-          <div className="mx-auto max-w-[1440px] px-4 pt-12 sm:px-6 lg:px-8">
-            <div className="mb-6 flex items-end justify-between gap-4">
-              <div>
-                <h2 id="popular-heading" className="text-h2 font-bold text-foreground">
-                  {t("shop.popular")}
-                </h2>
-                <p className="text-body text-muted-foreground">{t("home.popularSubtitle")}</p>
-              </div>
-              <Link
-                href={{ pathname: "/shop", query: { sort: "popular" } }}
-                className="shrink-0 text-link hover:text-link-hover hover:underline"
-              >
-                {t("shop.allProducts")}
-              </Link>
-            </div>
+        <section aria-labelledby="popular-heading">
+          <div className="mx-auto max-w-[1440px] px-4 pt-14 sm:px-6 lg:px-8 lg:pt-20">
+            <SectionHeading
+              id="popular-heading"
+              title={t("shop.popular")}
+              subtitle={t("home.popularSubtitle")}
+              action={{ href: { pathname: "/shop", query: { sort: "popular" } }, label: t("shop.allProducts") }}
+            />
             <ProductGrid
               products={popular.rows}
               showPopular={false}
@@ -151,22 +156,14 @@ export default async function HomePage({
 
       <AudienceEntry />
 
-      <section aria-labelledby="featured-heading" className="bg-background">
-        <div className="mx-auto max-w-[1440px] px-4 py-17 sm:px-6 lg:px-8">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <h2 id="featured-heading" className="text-h2 font-bold text-foreground">
-                {t("shop.featured")}
-              </h2>
-              <p className="text-body text-muted-foreground">{t("home.featuredSubtitle")}</p>
-            </div>
-            <Link
-              href="/shop"
-              className="hidden shrink-0 text-link hover:text-link-hover hover:underline sm:inline"
-            >
-              {t("shop.allProducts")}
-            </Link>
-          </div>
+      <section aria-labelledby="featured-heading">
+        <div className="mx-auto max-w-[1440px] px-4 pt-14 pb-4 sm:px-6 lg:px-8 lg:pt-20">
+          <SectionHeading
+            id="featured-heading"
+            title={t("shop.featured")}
+            subtitle={t("home.featuredSubtitle")}
+            action={{ href: "/shop", label: t("shop.allProducts"), hideOnMobile: true }}
+          />
           <QuickFilterRail characters={characters} />
 
           <ProductGrid
@@ -174,10 +171,10 @@ export default async function HomePage({
             newCodes={recentlyAddedCodes(featured.rows)}
             priorityCount={hasPopular ? 0 : ABOVE_FOLD_TILES}
           />
-          <div className="mt-6 text-center sm:hidden">
-            <Link href="/shop" className="text-link hover:text-link-hover hover:underline">
+          <div className="mt-8 text-center sm:hidden">
+            <Button variant="outline" nativeButton={false} render={<Link href="/shop" />}>
               {t("shop.allProducts")}
-            </Link>
+            </Button>
           </div>
         </div>
       </section>

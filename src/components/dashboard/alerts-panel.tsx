@@ -56,7 +56,7 @@ export function AlertsPanel({ alerts }: { alerts: DashboardData["alerts"] }) {
       <h2 className="text-h4 font-bold text-foreground">{t("dashboard.alertsTitle")}</h2>
 
       {active.length === 0 ? (
-        <div className="flex items-center gap-2 border border-border bg-card p-4 text-body text-muted-foreground">
+        <div className="flex items-center gap-2 surface p-4 text-body text-muted-foreground">
           <CheckCircle2 className="size-5 text-primary" />
           {t("dashboard.alertsAllClear")}
         </div>
@@ -97,9 +97,9 @@ function AlertCard({
   const shown = expanded ? items : items.slice(0, PREVIEW_COUNT)
 
   return (
-    <div className={cn("flex flex-col border bg-card p-4", toneBorder)}>
+    <div className={cn("flex flex-col rounded-[var(--panel-radius)] border bg-card p-4", toneBorder)}>
       <div className="flex items-center gap-2">
-        <span className={cn("flex size-9 items-center justify-center", toneChip)}>
+        <span className={cn("flex size-9 items-center justify-center rounded-xl", toneChip)}>
           <group.icon className="size-5" />
         </span>
         <span className="text-small font-medium text-foreground">{t(LABEL_KEYS[group.key])}</span>
@@ -111,7 +111,7 @@ function AlertCard({
           <li key={product.id}>
             <Link
               href={`/admin/products/${product.id}/edit`}
-              className="flex min-h-11 items-center justify-between gap-2 px-2 py-1.5 text-small hover:bg-muted"
+              className="flex min-h-11 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-small hover:bg-muted"
             >
               <span className="truncate">{product.label}</span>
               <ChevronRight className="size-4 shrink-0 text-muted-foreground" />

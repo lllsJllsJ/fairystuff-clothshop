@@ -52,8 +52,8 @@ export function HeroCarousel({ images }: { images: string[] }) {
 
   return (
     <div
-      className="group relative aspect-[4/5] w-full overflow-hidden bg-white/10 shadow-2xl"
-      style={{ borderRadius: "var(--radius-promo)" }}
+      // Corners come from the themed frame around it (see Hero).
+      className="group relative aspect-[4/5] w-full overflow-hidden rounded-[inherit] bg-muted"
       role="region"
       aria-roledescription="carousel"
       aria-label={t("heroSlides")}
@@ -102,7 +102,7 @@ export function HeroCarousel({ images }: { images: string[] }) {
             type="button"
             onClick={() => go(-1)}
             aria-label={t("heroPrev")}
-            className="absolute top-1/2 left-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-primary opacity-100 shadow transition-opacity hover:bg-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white lg:opacity-0 lg:group-hover:opacity-100"
+            className="absolute top-1/2 left-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground opacity-100 shadow transition-opacity hover:bg-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white lg:opacity-0 lg:group-hover:opacity-100"
           >
             <ChevronLeft className="size-5" />
           </button>
@@ -110,7 +110,7 @@ export function HeroCarousel({ images }: { images: string[] }) {
             type="button"
             onClick={() => go(1)}
             aria-label={t("heroNext")}
-            className="absolute top-1/2 right-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-primary opacity-100 shadow transition-opacity hover:bg-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white lg:opacity-0 lg:group-hover:opacity-100"
+            className="absolute top-1/2 right-3 flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-card/90 text-foreground opacity-100 shadow transition-opacity hover:bg-white focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-white lg:opacity-0 lg:group-hover:opacity-100"
           >
             <ChevronRight className="size-5" />
           </button>

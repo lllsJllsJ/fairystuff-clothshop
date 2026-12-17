@@ -174,7 +174,7 @@ export function ProductImport({ existing }: { existing: ProductImportIndexEntry[
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border border-border bg-card p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 surface p-4">
         <p className="text-small text-muted-foreground">{t("templateHelp")}</p>
         <Button type="button" variant="outline" size="sm" onClick={downloadTemplate}>
           <Download />
@@ -293,7 +293,7 @@ function PreviewCard({
   return (
     <li
       className={cn(
-        "grid gap-2 border border-border bg-card p-3 sm:grid-cols-[auto_1fr_auto]",
+        "grid gap-2 surface p-3 sm:grid-cols-[auto_1fr_auto]",
         (status === "duplicate" || status === "error") && "opacity-75"
       )}
     >
@@ -379,7 +379,7 @@ function ResultsPanel({
   const imageWarnings = results.reduce((sum, r) => sum + (r.ok ? r.imageWarnings : 0), 0)
 
   return (
-    <section className="space-y-3 border border-border bg-card p-4">
+    <section className="space-y-3 surface p-4">
       <h2 className="flex items-center gap-2 text-h4 font-bold">
         <CheckCircle2 className="size-5 text-emerald-600" />
         {t("resultsTitle")}

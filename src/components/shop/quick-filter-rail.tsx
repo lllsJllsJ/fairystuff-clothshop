@@ -4,7 +4,7 @@ import { Link } from "@/i18n/navigation"
 import type { PublicCharacterFacet } from "@/db/queries/storefront"
 
 const CHIP_CLASS =
-  "inline-flex min-h-11 shrink-0 items-center gap-1.5 border border-border bg-background px-3.5 py-2 text-small font-bold text-foreground transition-colors hover:border-foreground hover:bg-muted"
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-border bg-card px-4 py-2 text-small font-semibold text-foreground transition-colors hover:border-ring"
 
 /**
  * The home page's quick entry into the catalogue: a horizontally scrollable
@@ -44,7 +44,6 @@ export function QuickFilterRail({ characters }: { characters: PublicCharacterFac
           <Link
             href="/shop"
             className={CHIP_CLASS}
-            style={{ borderRadius: "var(--radius-full)" }}
           >
             {t("common.all")}
           </Link>
@@ -54,10 +53,9 @@ export function QuickFilterRail({ characters }: { characters: PublicCharacterFac
             <Link
               href={{ pathname: "/shop", query: { character: character.slug } }}
               className={CHIP_CLASS}
-              style={{ borderRadius: "var(--radius-full)" }}
-            >
+              >
               {locale === "en" ? (character.nameEn ?? character.name) : character.name}
-              <span className="text-muted-foreground">{character.count}</span>
+              <span className="rounded-full bg-primary-soft px-1.5 text-[11px] leading-5 text-primary-deep">{character.count}</span>
             </Link>
           </li>
         ))}

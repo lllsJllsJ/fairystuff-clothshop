@@ -27,7 +27,7 @@ export default async function LoginPage({
 
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
-          <div className="mb-4 flex size-14 items-center justify-center bg-primary text-primary-foreground">
+          <div className="mb-4 flex size-14 items-center justify-center rounded-2xl text-white" style={{ backgroundImage: "var(--hero-accent)" }}>
             <Shirt className="size-7" />
           </div>
           <h1 className="text-h3 font-bold text-foreground">{t("app.name")}</h1>
@@ -36,7 +36,7 @@ export default async function LoginPage({
           </p>
         </div>
 
-        <div className="border border-border bg-card p-6">
+        <div className="surface p-6">
           <Suspense>
             <LoginForm emailEnabled={emailEnabled()} />
           </Suspense>

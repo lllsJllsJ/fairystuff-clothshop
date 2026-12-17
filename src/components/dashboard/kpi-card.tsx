@@ -30,10 +30,10 @@ export function KpiCard({
   }[tone]
 
   return (
-    <div className="flex flex-col gap-2 border border-border bg-card p-4">
+    <div className="flex flex-col gap-2 surface p-4">
       <div className="flex items-center justify-between">
         <span className="text-small font-medium text-muted-foreground">{label}</span>
-        <span className={cn("flex size-8 items-center justify-center", toneClasses)}>
+        <span className={cn("flex size-8 items-center justify-center rounded-lg", toneClasses)}>
           <Icon className="size-4" />
         </span>
       </div>

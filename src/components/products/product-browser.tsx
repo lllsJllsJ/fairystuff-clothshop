@@ -361,7 +361,7 @@ export function ProductBrowser({ types }: { types: ProductType[] }) {
 
       {/* Card/table toggle, right-aligned directly under the filter row. */}
       <div className="flex justify-end">
-        <div className="flex shrink-0 items-center border border-border bg-muted p-1">
+        <div className="flex shrink-0 items-center rounded-full border border-border bg-muted p-1">
           <ViewToggleButton
             active={view === "card"}
             onClick={() => changeView("card")}
@@ -476,8 +476,8 @@ function ViewToggleButton({
       aria-label={label}
       aria-pressed={active}
       className={cn(
-        "flex h-11 items-center gap-1.5 px-3 text-body font-medium transition-colors",
-        active ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+        "flex h-10 items-center gap-1.5 rounded-full px-4 text-body font-medium transition-colors",
+        active ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
       )}
     >
       <Icon className="size-4" />

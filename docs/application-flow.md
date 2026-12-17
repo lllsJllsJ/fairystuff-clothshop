@@ -89,6 +89,8 @@
 76. [Storefront Revalidation After a Product Mutation](#storefront-revalidation-after-a-product-mutation)
 77. [Unauthorized / Forbidden Denial Paths](#unauthorized--forbidden-denial-paths)
 78. [Transaction Rollback on Mid-Write Failure](#transaction-rollback-on-mid-write-failure)
+79. [Settings — Site Theme](#settings--site-theme)
+80. [Theme Render — `<html data-theme>`](#theme-render--html-data-theme)
 
 ---
 
@@ -2867,3 +2869,65 @@ Owner -> create/edit status(code, labels, active, received, refunded)
 Failure: only lowercase code keys are accepted; one partial unique index
 enforces a single default. Referenced statuses cannot be deleted, and inactive
 statuses remain visible on existing lines but cannot be newly selected.
+
+## Settings — Site Theme
+
+The owner picks the look of the whole site — storefront and admin — in Admin ->
+Settings -> Storefront -> Theme (`components/settings/theme-settings.tsx`).
+Two themes exist (`src/lib/themes.ts`): `pastel` (Playful pastel, the default)
+and `atelier` (Soft atelier). Each option is a live miniature drawn by its own
+theme tokens (a nested `data-theme` wrapper), so the preview can never drift
+from the real thing.
+
+```
+Owner clicks a theme card (local state only)
+      │
+Owner clicks Save ──▶ saveShopTheme(theme)          (server action)
+                          │
+                      isOwner(user.role)? ──no──▶ { ok: false, "forbidden" }
+                          │ yes
+                      z.enum(SHOP_THEMES) ──fail──▶ { ok: false, "invalid" }
+                          │ ok
+                      UPSERT shop_settings(default).theme
+                      (CHECK shop_settings_theme_check backs the enum in SQL)
+                          │
+                      revalidateWholeSite()
+                      = revalidatePath("/<locale>", "layout") for th + en
+                          │
+                      router.refresh() ──▶ admin re-renders in the new theme
+```
+
+Failure: a non-owner or an unknown theme id is rejected before any write; a
+database error surfaces as the "Could not save settings" toast and the stored
+theme is unchanged. The whole-site revalidation is deliberate — the theme is
+rendered by the ROOT `[locale]` layout, so every cached page (product pages,
+cart, `/track`, admin) carries it, which `revalidateSettings()`'s narrower path
+list would miss.
+
+## Theme Render — `<html data-theme>`
+
+Every page in both locales renders `<html data-theme="pastel|atelier">` from
+`src/app/[locale]/layout.tsx`. `src/app/globals.css` keys every design token
+(colours, heading font, radii, shadows, header/footer/hero surfaces) on that
+attribute, and the `pastel:` / `atelier:` Tailwind variants carry the few
+structural differences (floating vs bar header, card shell vs bare photo).
+
+```
+Request ──▶ [locale]/layout.tsx
+               │
+           getShopTheme() ──▶ getShopSettings()  (React cache(): one query per render,
+               │                                   shared with shop layout/page/footer)
+               │
+          read ok? ──no──▶ log + DEFAULT_SHOP_THEME ("pastel")
+               │ yes
+          resolveShopTheme(value)  (unknown value → default)
+               │
+          <html data-theme={theme}> ──▶ globals.css token block for that theme
+```
+
+Failure: `getShopTheme()` never throws — the root layout wraps every page
+(admin and login included), so a settings read failure falls back to the
+default look instead of a 500. ISR pages carry the theme in their cached HTML
+until `saveShopTheme` revalidates them; a build with no database reachable
+prerenders nothing (see `prerenderLocaleParams`), so no stale theme is baked in.
+

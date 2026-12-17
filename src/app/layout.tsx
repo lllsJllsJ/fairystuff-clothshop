@@ -1,9 +1,12 @@
 import type { Viewport } from "next"
 
+import { DEFAULT_SHOP_THEME, THEME_BROWSER_COLOR } from "@/lib/themes"
+
 import "./globals.css"
 
 export const viewport: Viewport = {
-  themeColor: "#EF4C7F",
+  // Default only — [locale]/layout.tsx overrides it with the active theme's.
+  themeColor: THEME_BROWSER_COLOR[DEFAULT_SHOP_THEME],
   width: "device-width",
   initialScale: 1,
 }

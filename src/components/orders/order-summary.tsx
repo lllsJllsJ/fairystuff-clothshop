@@ -69,7 +69,7 @@ export function OrderSummary({
   })
 
   return (
-    <section className="space-y-3 border border-border bg-card p-4">
+    <section className="space-y-3 surface p-4">
       <div className="flex items-center justify-between gap-2">
         <p className="text-body font-bold text-foreground">{t("order.summaryTitle")}</p>
         <p className="text-small text-muted-foreground">{t("order.previewNote")}</p>

@@ -41,16 +41,19 @@ export default async function AboutPage({
 
   return (
     <>
-      <section className="bg-primary">
-        <div className="mx-auto max-w-[1440px] px-4 py-21 text-center sm:px-6 lg:px-8">
-          <p className="text-subtitle font-bold text-white/80">{resolvedBrandName(settings)}</p>
-          <h1 className="mt-2 text-h1 font-bold text-white">{t("nav.about")}</h1>
-          <p className="mx-auto mt-3 max-w-xl text-body text-white/90">{tagline}</p>
+      <section className="pastel:px-3 pastel:pt-4 sm:pastel:px-5">
+        <div
+          className="mx-auto max-w-[1440px] px-4 py-16 text-center sm:px-6 sm:py-20 lg:px-8 pastel:max-w-[1400px] pastel:rounded-[var(--r-4xl)] atelier:border-b atelier:border-border"
+          style={{ background: "var(--hero-bg)" }}
+        >
+          <p className="eyebrow">{resolvedBrandName(settings)}</p>
+          <h1 className="mt-3 text-[40px] leading-tight sm:text-[56px] atelier:sm:text-[68px]">{t("nav.about")}</h1>
+          <p className="mx-auto mt-3 max-w-xl text-subtitle text-muted-foreground">{tagline}</p>
         </div>
       </section>
 
-      <article className="mx-auto max-w-[720px] px-4 py-17 sm:px-6 lg:px-8">
-        <p className="whitespace-pre-line text-body leading-relaxed text-foreground">{story}</p>
+      <article className="mx-auto max-w-[720px] px-4 pt-14 sm:px-6 lg:px-8">
+        <p className="whitespace-pre-line text-subtitle leading-relaxed text-foreground">{story}</p>
       </article>
     </>
   )

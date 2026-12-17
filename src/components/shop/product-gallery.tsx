@@ -64,7 +64,7 @@ export function ProductGallery({
     return (
       <div
         className={cn(
-          "flex aspect-[4/5] flex-col items-center justify-center gap-2 bg-muted text-muted-foreground",
+          "flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-[var(--r-3xl)] bg-muted text-muted-foreground",
           GALLERY_WIDTH_CLASS
         )}
       >
@@ -116,7 +116,7 @@ function GalleryViewer({
         onScroll={handleScroll}
         role="group"
         aria-label={imagesLabel}
-        className="flex aspect-[4/5] w-full snap-x snap-mandatory overflow-x-auto scroll-smooth bg-muted"
+        className="flex aspect-[4/5] w-full snap-x snap-mandatory overflow-x-auto scroll-smooth rounded-[var(--r-3xl)] bg-muted"
       >
         {images.map((image, index) => (
           <div key={image.id} className="relative h-full w-full shrink-0 snap-start">
@@ -142,7 +142,7 @@ function GalleryViewer({
               aria-label={`${imagesLabel} ${index + 1}`}
               aria-current={index === active}
               className={cn(
-                "relative size-16 shrink-0 overflow-hidden border-2 transition-colors",
+                "relative size-16 shrink-0 overflow-hidden rounded-[var(--r-lg)] border-2 transition-colors",
                 index === active ? "border-primary" : "border-transparent"
               )}
             >

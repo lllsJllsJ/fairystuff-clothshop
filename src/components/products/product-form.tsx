@@ -255,7 +255,7 @@ export function ProductForm({
 
       {/* Who it's for + what it is — both drive the rest of the form:
           audience picks the size presets, kind picks the code series. */}
-      <section className="grid gap-4 border border-border bg-card p-4 sm:grid-cols-2">
+      <section className="grid gap-4 surface p-4 sm:grid-cols-2">
         <Field label={t("product.audience")}>
           <SegmentedControl
             name="audience"
@@ -285,7 +285,7 @@ export function ProductForm({
       </section>
 
       {/* Fields */}
-      <section className="grid gap-4 border border-border bg-card p-4 sm:grid-cols-2">
+      <section className="grid gap-4 surface p-4 sm:grid-cols-2">
         <Field
           label={t("product.type")}
           required={kind === "single"}
@@ -375,7 +375,7 @@ export function ProductForm({
           admin surface here is owner-only already (plan §1: two-role
           enum, staff has zero v1 capability), so there is no non-owner
           variant of this form to hide them from. */}
-      <section className="grid gap-4 border border-border bg-card p-4 sm:grid-cols-2">
+      <section className="grid gap-4 surface p-4 sm:grid-cols-2">
         <Field label={t("product.sellPrice")}>
           <Input
             type="number"

@@ -220,7 +220,7 @@ export function VariantRowsEditor({
   const available = value.filter((v) => v.isAvailable !== false).length
 
   return (
-    <section className="space-y-5 border border-border bg-card p-4">
+    <section className="space-y-5 surface p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-subtitle font-bold">{t("title")}</h2>
         {value.length > 0 && (

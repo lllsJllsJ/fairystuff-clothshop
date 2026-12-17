@@ -1,27 +1,71 @@
-import { Noto_Sans_TC, Noto_Sans_Thai, Geist_Mono } from "next/font/google"
+import {
+  Anuphan,
+  Cormorant_Garamond,
+  Fredoka,
+  Geist_Mono,
+  Mali,
+  Noto_Serif_Thai,
+} from "next/font/google"
 
 /**
- * Noto Sans TC has Latin + CJK glyphs but no Thai glyphs; Noto Sans Thai
- * fills that gap. The CSS font-stack in globals.css lists TC first (so Latin
- * renders per DESIGN.md) with Thai falling through per-glyph. Weights 400/700
- * only, per DESIGN.md §3.
+ * Every theme's fonts (src/lib/themes.ts) are declared here; globals.css
+ * picks which ones a theme actually uses via `--font-heading`, so a page only
+ * downloads the faces its active theme renders.
+ *
+ *  - Body (both themes): Anuphan — a modern Thai sans with matching Latin.
+ *  - Pastel headings:    Fredoka (rounded Latin) + Mali (rounded Thai).
+ *  - Atelier headings:   Cormorant Garamond (Latin serif) + Noto Serif Thai.
+ *
+ * Latin-only display faces have no Thai glyphs, so each heading stack lists
+ * its Thai partner second and Thai text falls through to it per glyph.
+ *
+ * Only the body face is preloaded — it renders on every page whatever the
+ * theme. Preloading the heading faces would make every page fetch BOTH
+ * themes' display fonts, half of which it never uses.
  *
  * Shared here rather than declared in a layout because two separate files
  * render an <html> element — src/app/[locale]/layout.tsx and the root
  * src/app/not-found.tsx — and both need the same font variables.
  */
-export const notoTC = Noto_Sans_TC({
-  variable: "--font-noto-tc",
-  subsets: ["latin"],
-  weight: ["400", "700"],
+export const anuphan = Anuphan({
+  variable: "--font-anuphan",
+  subsets: ["thai", "latin"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 })
 
-export const notoThai = Noto_Sans_Thai({
-  variable: "--font-noto-thai",
-  subsets: ["thai", "latin"],
-  weight: ["400", "700"],
+// Fredoka and Noto Serif Thai carry a width (`wdth`) axis; Turbopack's
+// next/font loader fails on them when given a static weight list, so both
+// load as variable fonts (no `weight` — the whole wght range in one file).
+export const fredoka = Fredoka({
+  variable: "--font-fredoka",
+  subsets: ["latin"],
   display: "swap",
+  preload: false,
+})
+
+export const mali = Mali({
+  variable: "--font-mali",
+  subsets: ["thai", "latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+  preload: false,
+})
+
+export const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  display: "swap",
+  preload: false,
+})
+
+export const notoSerifThai = Noto_Serif_Thai({
+  variable: "--font-noto-serif-thai",
+  subsets: ["thai"],
+  display: "swap",
+  preload: false,
 })
 
 export const geistMono = Geist_Mono({
@@ -31,4 +75,11 @@ export const geistMono = Geist_Mono({
 })
 
 /** ClassName for the <html> element. */
-export const fontVariables = `${notoTC.variable} ${notoThai.variable} ${geistMono.variable}`
+export const fontVariables = [
+  anuphan.variable,
+  fredoka.variable,
+  mali.variable,
+  cormorant.variable,
+  notoSerifThai.variable,
+  geistMono.variable,
+].join(" ")

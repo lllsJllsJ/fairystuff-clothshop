@@ -134,7 +134,7 @@ export function ProductImageGallery({
   const [main, ...rest] = images
 
   return (
-    <section className="space-y-3 border border-border bg-card p-4">
+    <section className="space-y-3 surface p-4">
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-subtitle font-bold">{t("images")}</h2>
         <p className="text-small text-muted-foreground">{t("imagesHint")}</p>

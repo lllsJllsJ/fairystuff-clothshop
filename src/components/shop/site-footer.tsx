@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { getTranslations } from "next-intl/server"
-import { ArrowUp, Shirt } from "lucide-react"
+import { ArrowUp, Sparkles } from "lucide-react"
 
 import { Link } from "@/i18n/navigation"
 import { getShopSettings, resolvedBrandDescription, resolvedBrandName } from "@/db/queries/settings"
@@ -9,10 +9,10 @@ import { ContactBand } from "@/components/shop/contact-cta"
 type FooterHref = string | { pathname: string; query: Record<string, string> }
 
 /**
- * The close of every storefront page, all in brand pink (no grey surface):
- * the contact band (the only place the channel logos appear), then a deeper
- * pink strip with the brand and the Shop / Help links, then the copyright
- * bar. White text throughout, underline on hover, visible focus rings.
+ * The close of every storefront page: the contact band (its own rounded
+ * panel — the only place the channel logos appear), then the footer proper
+ * on the theme's --footer-* tokens (light blush in pastel, plum ink in
+ * atelier): brand + tagline, Shop / Help links, and the copyright bar.
  */
 export async function SiteFooter({ locale }: { locale: string }) {
   const [t, settings] = await Promise.all([getTranslations(), getShopSettings()])
@@ -33,43 +33,54 @@ export async function SiteFooter({ locale }: { locale: string }) {
   ]
 
   return (
-    <footer className="text-white">
+    <footer>
       <ContactBand settings={settings} locale={locale} />
 
-      <div className="bg-[var(--footer-bg)]">
-        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-6 gap-y-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr] lg:gap-12 lg:px-8">
+      <div className="mt-16 lg:mt-24" style={{ background: "var(--footer-bg)", color: "var(--footer-foreground)" }}>
+        <div className="mx-auto grid max-w-[1440px] grid-cols-2 gap-x-6 gap-y-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.6fr_1fr_1fr] lg:gap-12 lg:px-8">
           <div className="col-span-2 flex flex-col items-start gap-3 lg:col-span-1">
             <Link
               href="/"
-              className="flex items-center gap-2.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="flex items-center gap-2.5 rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
             >
-              <span className="flex size-10 items-center justify-center bg-white" style={{ borderRadius: "var(--radius-badge-sm)" }}>
-                {settings.logoUrl ? (
+              {settings.logoUrl ? (
+                <span className="flex size-10 items-center justify-center rounded-xl bg-card">
                   <Image src={settings.logoUrl} alt="" width={28} height={28} className="size-7 object-contain" />
-                ) : (
-                  <Shirt className="size-5 text-primary" aria-hidden />
-                )}
-              </span>
-              <span className="text-h4 font-bold">{brandName}</span>
+                </span>
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-10 items-center justify-center rounded-xl text-white atelier:hidden"
+                  style={{ backgroundImage: "var(--hero-accent)" }}
+                >
+                  <Sparkles className="size-5" />
+                </span>
+              )}
+              <span className="font-display text-[26px] leading-none atelier:text-[34px]">{brandName}</span>
             </Link>
-            <p className="max-w-xs text-body text-white">{tagline}</p>
+            <p className="max-w-xs text-body" style={{ color: "var(--footer-muted)" }}>
+              {tagline}
+            </p>
           </div>
 
           <FooterColumn title={t("footer.shopHeading")} links={shopLinks} />
           <FooterColumn title={t("footer.helpHeading")} links={helpLinks} />
         </div>
-      </div>
 
-      <div className="bg-[var(--footer-bar)]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-small text-white sm:px-6 lg:px-8">
-          <span>{t("footer.rights", { year, brand: brandName })}</span>
-          <a
-            href="#"
-            className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8">
+          <div
+            className="flex flex-wrap items-center justify-between gap-3 border-t py-5 text-small pastel:border-dashed"
+            style={{ borderColor: "var(--footer-rule)", color: "var(--footer-muted)" }}
           >
-            {t("footer.backToTop")}
-            <ArrowUp className="size-3.5" aria-hidden />
-          </a>
+            <span>{t("footer.rights", { year, brand: brandName })}</span>
+            <a
+              href="#"
+              className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
+            >
+              {t("footer.backToTop")}
+              <ArrowUp className="size-3.5" aria-hidden />
+            </a>
+          </div>
         </div>
       </div>
     </footer>
@@ -79,8 +90,7 @@ export async function SiteFooter({ locale }: { locale: string }) {
 function FooterColumn({ title, links }: { title: string; links: { href: FooterHref; label: string }[] }) {
   return (
     <nav aria-label={title} className="flex flex-col gap-3">
-      <p className="flex items-center gap-2 text-small font-bold">
-        <span aria-hidden className="h-0.5 w-5 bg-white/70" />
+      <p className="font-display text-[17px] atelier:font-sans atelier:text-[12px] atelier:font-semibold atelier:tracking-[0.14em] atelier:uppercase atelier:text-[var(--footer-muted)]">
         {title}
       </p>
       <ul className="flex flex-col gap-2.5">
@@ -88,7 +98,7 @@ function FooterColumn({ title, links }: { title: string; links: { href: FooterHr
           <li key={link.label}>
             <Link
               href={link.href}
-              className="text-body text-white underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="text-body underline-offset-4 opacity-85 transition-opacity hover:underline hover:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current"
             >
               {link.label}
             </Link>

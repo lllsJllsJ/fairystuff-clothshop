@@ -122,7 +122,7 @@ export function OrderFulfillment({
   }
 
   return (
-    <section className="border border-border bg-card p-4">
+    <section className="surface p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="flex flex-wrap items-center gap-2 font-bold">
@@ -147,7 +147,7 @@ export function OrderFulfillment({
       </div>
 
       {allResolved && (
-        <p className="mt-3 border border-[var(--pastel-green)] bg-[color-mix(in_srgb,var(--pastel-green)_15%,transparent)] p-3 text-small font-medium">
+        <p className="mt-3 rounded-[var(--r-lg)] bg-[var(--status-complete-soft)] p-3 text-small font-medium text-[var(--status-complete-fg)]">
           {t("allItemsResolved")}
         </p>
       )}

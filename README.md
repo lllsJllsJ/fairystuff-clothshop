@@ -159,6 +159,12 @@ separate API service and no serverless cold start.
   on a product), character manager, workflow-label settings,
   configurable supplier/item statuses, and up to 3 home-page hero photos
   shown as an autoplaying carousel.
+- Owner-selectable site theme (Admin -> Settings -> Storefront -> Theme):
+  **Playful pastel** (default — blush pink with lilac and mint, rounded type,
+  floating cards) or **Soft atelier** (warm cream and dusty rose, serif
+  headings, bare photos). One click re-skins the storefront and the admin;
+  stored in `shop_settings.theme` and rendered as `<html data-theme>`. See
+  `DESIGN.md` for the token system.
 - Owner-only user management (`/admin/users`): a searchable, filterable list
   of every account that can sign in, with role changes (`owner`/`staff` —
   there is no `customer` role), account deletion, manual email verification

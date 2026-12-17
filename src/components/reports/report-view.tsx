@@ -361,7 +361,7 @@ export function ReportView({
           )}
         </div>
 
-        <div className="overflow-x-auto border border-border bg-card">
+        <div className="overflow-x-auto surface">
           {tab === "inventory" ? (
             <Table>
               <TableHeader>
@@ -502,7 +502,7 @@ function SummaryTile({
   positive?: boolean
 }) {
   return (
-    <div className="border border-border bg-card p-3 sm:p-4">
+    <div className="surface p-3 sm:p-4">
       {/* Labels are full phrases ("Total advertising cost"); at three
           columns on a 320px screen they need to wrap rather than force the
           grid wider than the viewport. */}

@@ -30,3 +30,14 @@ export function revalidateSettings(): void {
     revalidatePath(`/${locale}/about`)
   }
 }
+
+/**
+ * Every page in every locale — for settings rendered by the ROOT [locale]
+ * layout (the site theme), which no narrower path list can cover: a
+ * product page, the cart, /track, and every admin screen all carry it.
+ */
+export function revalidateWholeSite(): void {
+  for (const locale of routing.locales) {
+    revalidatePath(`/${locale}`, "layout")
+  }
+}

@@ -8,8 +8,8 @@ import { ChannelBadge, type ContactChannel } from "@/components/shop/social-icon
 type ChannelCard = { channel: ContactChannel; href: string; name: string; detail: string }
 
 /**
- * The storefront's ONE contact surface: a pink band at the top of the
- * footer (so it closes every storefront page) with one card per configured
+ * The storefront's ONE contact surface: a rounded band (the theme's
+ * --contact-bg) at the top of the footer (so it closes every storefront page) with one card per configured
  * channel showing its real handle. Deliberately the only place the channel
  * logos appear — the footer below it carries no second set. Renders nothing
  * when the owner hasn't configured any channel (Settings -> Storefront).
@@ -42,23 +42,23 @@ export async function ContactBand({ settings, locale }: { settings: ShopSettings
   const columns = channels.length === 3 ? "sm:grid-cols-3" : channels.length === 2 ? "sm:grid-cols-2" : ""
 
   return (
-    <section
-      aria-labelledby="contact-band-heading"
-      className="relative isolate overflow-hidden bg-primary text-primary-foreground"
-    >
-      <span aria-hidden className="absolute -top-24 -left-24 -z-10 size-72 rounded-full bg-white/10" />
-      <span aria-hidden className="absolute -right-16 -bottom-32 -z-10 size-80 rounded-full bg-white/10" />
+    <section aria-labelledby="contact-band-heading" className="mx-auto max-w-[1440px] px-4 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+      <div
+        className="relative isolate grid gap-8 overflow-hidden rounded-[var(--r-4xl)] px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:items-center lg:gap-12 lg:px-12 lg:py-12"
+        style={{ background: "var(--contact-bg)", color: "var(--contact-foreground)" }}
+      >
+        <span aria-hidden className="absolute -top-24 -left-24 -z-10 size-72 rounded-full bg-white/10" />
+        <span aria-hidden className="absolute -right-16 -bottom-32 -z-10 size-80 rounded-full bg-white/10" />
 
-      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] lg:items-center lg:gap-12 lg:px-8">
         <div className="flex flex-col items-start gap-3">
-          <span className="inline-flex items-center gap-2 bg-white/15 px-3 py-1 text-small font-bold">
+          <span className="inline-flex items-center gap-2 rounded-full bg-card/20 px-3.5 py-1.5 text-small font-bold atelier:bg-card/70">
             <MessageCircle className="size-4" aria-hidden />
             {t("contactEyebrow")}
           </span>
-          <h2 id="contact-band-heading" className="text-h3 font-bold lg:text-h2">
+          <h2 id="contact-band-heading" className="text-[28px] leading-tight lg:text-[34px] atelier:lg:text-[42px]">
             {t("contactToOrder")}
           </h2>
-          <p className="max-w-md text-body text-white">{copy}</p>
+          <p className="max-w-md text-body opacity-90">{copy}</p>
         </div>
 
         <ul className={`grid gap-3 ${columns}`}>
@@ -68,8 +68,7 @@ export async function ContactBand({ settings, locale }: { settings: ShopSettings
                 href={channel.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative flex h-full items-center gap-4 bg-card p-4 text-card-foreground shadow-[var(--shadow-raised-sm)] transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[var(--shadow-raised-lg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-col sm:items-start sm:gap-3 sm:p-5"
-                style={{ borderRadius: "var(--radius-promo)" }}
+                className="group relative flex h-full items-center gap-4 rounded-[var(--r-2xl)] bg-card p-4 text-card-foreground shadow-[var(--shadow-raised-sm)] transition-[translate,box-shadow] duration-300 ease-[var(--ease-out-expo)] hover:-translate-y-1 hover:shadow-[var(--shadow-raised-lg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current sm:flex-col sm:items-start sm:gap-3 sm:p-5"
               >
                 <ChannelBadge channel={channel.channel} className="size-11" />
                 <span className="flex min-w-0 flex-1 flex-col sm:w-full">

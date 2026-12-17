@@ -36,7 +36,13 @@ export function Price({
 
   if (off == null) {
     return (
-      <span className={cn("font-bold text-primary", large ? "text-h3" : "text-body", className)}>
+      <span
+        className={cn(
+          "font-bold pastel:font-display pastel:text-primary-deep atelier:font-semibold atelier:text-foreground",
+          large ? "text-h3" : "text-body sm:text-[17px]",
+          className
+        )}
+      >
         {formatBaht(Number(value))}
       </span>
     )
@@ -55,10 +61,9 @@ export function Price({
       {showBadge && (
         <span
           className={cx(
-            "self-center bg-sale-soft px-1.5 py-0.5 font-bold text-sale",
+            "self-center rounded-full bg-sale-soft px-2 py-0.5 font-bold text-sale",
             large ? "text-body" : "text-small"
           )}
-          style={{ borderRadius: "var(--radius-badge-sm)" }}
         >
           -{off}%
         </span>

@@ -31,7 +31,7 @@ export function PreorderCodeCopy({ code }: { code: string }) {
   }
 
   return (
-    <div className="mx-auto mt-5 flex w-fit items-center gap-3 border border-border bg-card px-5 py-4">
+    <div className="mx-auto mt-5 flex w-fit items-center gap-3 surface px-5 py-4">
       <strong className="font-mono text-h3 tracking-wide select-all">{code}</strong>
       <Button type="button" size="icon-sm" variant="ghost" onClick={copy} aria-label={t("copyCode")}>
         {copied ? <Check className="size-5" /> : <Copy className="size-5" />}

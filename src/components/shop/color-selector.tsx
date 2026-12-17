@@ -47,10 +47,10 @@ export function ColorSelector({
           return (
             <span
               className={cn(
-                "flex h-11 min-w-11 items-center justify-center border px-3 text-body transition-colors",
+                "flex h-11 min-w-11 items-center justify-center rounded-full border-[1.5px] px-4 text-body transition-colors",
                 selected
                   ? "border-primary bg-primary text-primary-foreground"
-                  : "border-[var(--border-lighter)] bg-background text-foreground hover:border-primary",
+                  : "border-border bg-card text-foreground hover:border-primary",
                 !inStock && !selected && "text-muted-foreground opacity-50"
               )}
             >

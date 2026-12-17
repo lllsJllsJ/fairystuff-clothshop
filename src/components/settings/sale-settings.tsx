@@ -71,7 +71,7 @@ export function SaleSettings({
   }
 
   return (
-    <section className="border border-border bg-card p-5">
+    <section className="surface p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-subtitle font-bold">{t("shopSaleTitle")}</h2>

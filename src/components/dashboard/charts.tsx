@@ -38,7 +38,7 @@ const CHART_COLORS = [
 
 function ChartCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="border border-border bg-card p-4">
+    <div className="surface p-4">
       <h3 className="mb-3 text-body font-bold text-foreground">{title}</h3>
       <div className="h-64 w-full">{children}</div>
     </div>

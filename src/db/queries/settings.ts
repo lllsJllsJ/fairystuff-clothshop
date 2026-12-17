@@ -1,5 +1,6 @@
 import "server-only"
 
+import { cache } from "react"
 import { asc, eq } from "drizzle-orm"
 
 import { db } from "@/db"
@@ -11,6 +12,7 @@ import {
 } from "@/db/schema"
 import { isValidFacebookUrl } from "@/lib/facebook"
 import { BRAND_NAME, BRAND_TAGLINE_EN, BRAND_TAGLINE_TH } from "@/lib/brand"
+import { DEFAULT_SHOP_THEME, resolveShopTheme, type ShopTheme } from "@/lib/themes"
 
 export type OrderItemStatusDefinition = typeof orderItemStatuses.$inferSelect
 export type OrderStatusLabel = typeof orderStatusLabels.$inferSelect
@@ -33,7 +35,12 @@ export async function getCustomerStatusLabels() {
   return db.select().from(customerStatusLabels)
 }
 
-export async function getShopSettings(): Promise<ShopSettings> {
+/**
+ * The single shop_settings row. Wrapped in React `cache()` so the many
+ * readers of one render (root layout's theme, shop layout, page, footer,
+ * metadata) share ONE query per request instead of each hitting the pool.
+ */
+export const getShopSettings = cache(async (): Promise<ShopSettings> => {
   const fallback: ShopSettings = {
     id: "default",
     lineId: null,
@@ -51,6 +58,7 @@ export async function getShopSettings(): Promise<ShopSettings> {
     saleEndsAt: null,
     saleLabelTh: null,
     saleLabelEn: null,
+    theme: DEFAULT_SHOP_THEME,
     updatedAt: new Date(0),
   }
   try {
@@ -67,6 +75,21 @@ export async function getShopSettings(): Promise<ShopSettings> {
     if (process.env.NEXT_PHASE !== "phase-production-build") throw error
     console.warn("[settings] shop settings unavailable during build")
     return fallback
+  }
+})
+
+/**
+ * The site theme for `<html data-theme>`. Never throws: the root locale
+ * layout calls this for EVERY page (admin and login included), so a
+ * settings read failure falls back to the default look instead of taking
+ * the whole site down with it.
+ */
+export async function getShopTheme(): Promise<ShopTheme> {
+  try {
+    return resolveShopTheme((await getShopSettings()).theme)
+  } catch (error) {
+    console.error("[settings] theme unavailable, using default", error)
+    return DEFAULT_SHOP_THEME
   }
 }
 

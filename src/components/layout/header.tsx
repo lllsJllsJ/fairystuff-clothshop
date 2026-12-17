@@ -19,14 +19,14 @@ export function Header({ user }: { user: Session["user"] }) {
   const title = current ? t(`nav.${current.labelKey}`) : t("app.name")
 
   return (
-    <header className="sticky top-0 z-[var(--z-fixed)] flex h-16 items-center gap-2 border-b border-border bg-background px-4 shadow-[var(--shadow-raised-xs)] md:px-6">
+    <header className="sticky top-0 z-[var(--z-fixed)] flex h-16 items-center gap-2 border-b border-border bg-[var(--header-bg)] px-4 backdrop-blur-md md:px-6">
       <Link href="/admin" className="flex size-11 items-center justify-center gap-2 md:hidden">
-        <div className="flex size-8 items-center justify-center bg-primary text-primary-foreground">
+        <div className="flex size-8 items-center justify-center rounded-lg text-white" style={{ backgroundImage: "var(--hero-accent)" }}>
           <Shirt className="size-4" />
         </div>
       </Link>
 
-      <h1 className="text-h4 font-bold text-foreground">{title}</h1>
+      <h1 className="text-h4 text-foreground atelier:text-h3">{title}</h1>
 
       <div className="ml-auto flex items-center gap-1">
         <LocaleToggle />

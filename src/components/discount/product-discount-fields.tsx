@@ -63,7 +63,7 @@ export function ProductDiscountFields({
   const noEffect = values.discountType === "price" && hasValue && Number(values.discountValue) >= sellPrice && sellPrice > 0
 
   return (
-    <section className="space-y-4 border border-border bg-card p-4">
+    <section className="space-y-4 surface p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-subtitle font-bold">{t("productTitle")}</h2>

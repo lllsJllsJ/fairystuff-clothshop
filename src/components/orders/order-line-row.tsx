@@ -196,7 +196,7 @@ export function OrderLineRow({
   const hasNoVariants = !!variantMeta && colorOptions.length === 0 && sizeOptions.length === 0
 
   return (
-    <div className="space-y-3 border border-border bg-card p-4">
+    <div className="space-y-3 surface p-4">
       <div className="flex items-start gap-2">
         <div className="flex-1 space-y-1.5">
           <Label className="text-body">{t("order.pickProduct")}</Label>

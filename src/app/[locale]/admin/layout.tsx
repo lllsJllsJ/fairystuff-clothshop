@@ -48,11 +48,9 @@ export default async function AdminLayout({
   const messages = await getMessages();
 
   return (
-    // Scoped `.admin` hook (plan §8 closing note) — no rules are attached
-    // yet since DESIGN.md's Sanrio system already applies uniformly (0px
-    // radius everywhere, single fuchsia accent). Reserved for admin-only
-    // surface treatment if the storefront (Phase 4) ever needs to diverge
-    // from the admin's utilitarian density.
+    // Scoped `.admin` hook — no rules are attached; the admin shares the
+    // storefront's theme tokens (<html data-theme>). Reserved for admin-only
+    // surface treatment if the two ever need to diverge.
     <NextIntlClientProvider messages={messages}>
       <div className="admin flex min-h-dvh">
         <Sidebar />

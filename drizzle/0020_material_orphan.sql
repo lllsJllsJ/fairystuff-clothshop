@@ -1,0 +1,2 @@
+ALTER TABLE "shop_settings" ADD COLUMN "theme" text DEFAULT 'pastel' NOT NULL;--> statement-breakpoint
+ALTER TABLE "shop_settings" ADD CONSTRAINT "shop_settings_theme_check" CHECK ("shop_settings"."theme" in ('pastel', 'atelier'));

@@ -4,37 +4,27 @@ import { cn } from "@/lib/utils"
 import type { OrderStatusValue } from "@/db/queries/orders"
 
 /**
- * DESIGN.md §4 "Category Badge (Colored)" treatment — solid background,
- * white text, 16px pill radius (`--radius-pill`), 12px/700 label — applied
+ * A soft status pill — tinted background, dark readable text, full pill
+ * radius (`--radius-pill`), 12px/700 label — applied
  * per order status rather than the generic `Badge` component's variant
  * styling (see `ProductStatusBadge` in product-admin-card.tsx, which uses
  * the plain default/secondary/outline variants instead; orders get the
  * richer treatment because six statuses need to stay visually distinct at
  * a glance in the list view).
  *
- * Every background below is an EXISTING token from globals.css — none of
- * this file introduces a new color. Six statuses, six already-registered
- * `--color-*` tokens: --secondary (blue), --chart-3 (sky), --warning
- * (yellow), --primary (fuchsia), --chart-5 (brown, distinct from the
- * saturated hues) for the terminal "completed" state was considered but
- * --pastel-green reads far more like "done" than brown does, so
- * `completed` uses `--pastel-green` via `bg-[var(--pastel-green)]` — the
- * one token here not wired to a Tailwind utility class (it's a Sanrio
- * accent color declared as a bare CSS custom property, not one of the
- * `@theme inline` `--color-*` entries), reached the same way DESIGN.md
- * itself names it (`#AABBAA`, one of the three literal Category Badge
- * colors). `cancelled` uses `--destructive` (red) — the one color a status
- * badge palette can't do without.
+ * Colours come from globals.css's theme-independent `--status-*` palette
+ * (soft background + readable text per status), so a status looks the same
+ * whichever site theme is active — owners learn "green = done" once.
  */
 
 const STATUS_STYLES: Record<OrderStatusValue, string> = {
-  new: "bg-secondary text-secondary-foreground",
-  accepted: "bg-chart-3 text-white",
-  preorder: "bg-chart-5 text-white",
-  packaging: "bg-warning text-warning-foreground",
-  shipping: "bg-primary text-primary-foreground",
-  complete: "bg-[var(--pastel-green)] text-white",
-  cancelled: "bg-destructive text-destructive-foreground",
+  new: "bg-[var(--status-new-soft)] text-[var(--status-new-fg)]",
+  accepted: "bg-[var(--status-paid-soft)] text-[var(--status-paid-fg)]",
+  preorder: "bg-[var(--status-preorder-soft)] text-[var(--status-preorder-fg)]",
+  packaging: "bg-[var(--status-packaging-soft)] text-[var(--status-packaging-fg)]",
+  shipping: "bg-[var(--status-shipping-soft)] text-[var(--status-shipping-fg)]",
+  complete: "bg-[var(--status-complete-soft)] text-[var(--status-complete-fg)]",
+  cancelled: "bg-[var(--status-cancelled-soft)] text-[var(--status-cancelled-fg)]",
   refund: "bg-muted text-muted-foreground",
 }
 

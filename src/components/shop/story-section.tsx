@@ -3,14 +3,14 @@ import { getTranslations } from "next-intl/server"
 import { ArrowRight, MessageCircleHeart, PackageSearch, Ruler } from "lucide-react"
 
 import { Link } from "@/i18n/navigation"
+import { Button } from "@/components/ui/button"
 
 /**
- * Home-page brand block: a layered visual (one of the owner's hero photos
- * over offset pastel blocks — or, with no photos, the hero's own colour-block
- * mark around the brand name) beside the story teaser, then three short
- * "why shop here" points. Every point describes something the shop really
- * does (chat-confirmed preorder, adult + kids sizing, code-based tracking) —
- * keep them true if the flows change.
+ * Home-page brand block: one soft panel (the theme's --surface-tint) with an
+ * owner hero photo — or, with none, a soft tile-tint gradient — beside the
+ * story teaser and three short "why shop here" points. Every point describes
+ * something the shop really does (chat-confirmed preorder, adult + kids
+ * sizing, code-based tracking) — keep them true if the flows change.
  */
 export async function StorySection({
   brandName,
@@ -21,98 +21,73 @@ export async function StorySection({
   locale: string
   brandName: string
   tagline: string
-  /** A hero photo URL (heroImageUrl()), or null for the colour-block mark. */
+  /** A hero photo URL (heroImageUrl()), or null for the soft gradient. */
   imageUrl: string | null
 }) {
   const t = await getTranslations("home")
   const values = [
-    { icon: MessageCircleHeart, tint: "bg-[var(--soft-mint)]", title: t("valuePreorderTitle"), body: t("valuePreorderBody") },
-    { icon: Ruler, tint: "bg-[#fde3ec]", title: t("valueSizesTitle"), body: t("valueSizesBody") },
-    { icon: PackageSearch, tint: "bg-[#e3f0fe]", title: t("valueTrackTitle"), body: t("valueTrackBody") },
-  ]
+    { icon: MessageCircleHeart, tile: "--tile-1", title: t("valuePreorderTitle"), body: t("valuePreorderBody") },
+    { icon: Ruler, tile: "--tile-3", title: t("valueSizesTitle"), body: t("valueSizesBody") },
+    { icon: PackageSearch, tile: "--tile-2", title: t("valueTrackTitle"), body: t("valueTrackBody") },
+  ] as const
 
   return (
-    <section aria-labelledby="story-heading" className="overflow-hidden bg-background">
-      <div className="mx-auto max-w-[1440px] px-4 py-17 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
-          {/* Visual — decorative, so the blocks are aria-hidden. */}
-          <div className="relative mx-auto w-full max-w-xl lg:mx-0">
-            <div
-              aria-hidden
-              className="absolute -right-3 -bottom-3 h-full w-full bg-[var(--soft-mint)] sm:-right-5 sm:-bottom-5"
-              style={{ borderRadius: "var(--radius-promo)" }}
-            />
-            <div
-              aria-hidden
-              className="absolute -top-4 -left-4 size-16 bg-primary sm:size-20"
-              style={{ borderRadius: "var(--radius-promo)" }}
-            />
-            <div
-              className="relative aspect-[4/3] overflow-hidden bg-[var(--pastel-green)]"
-              style={{ borderRadius: "var(--radius-promo)" }}
-            >
-              {imageUrl ? (
-                <Image src={imageUrl} alt="" fill sizes="(min-width: 1024px) 560px, 100vw" className="object-cover" />
-              ) : (
-                <div aria-hidden className="flex h-full items-center justify-center">
-                  <span className="absolute right-8 bottom-8 size-24 rounded-full bg-[var(--warm-brown)] sm:size-32" />
-                  <span
-                    className="relative bg-background px-6 py-4 text-h3 font-bold text-foreground shadow-[var(--shadow-raised-md)]"
-                    style={{ borderRadius: "var(--radius-promo)" }}
-                  >
-                    {brandName}
-                  </span>
-                </div>
-              )}
-            </div>
-            <span
-              aria-hidden
-              className="absolute -bottom-6 left-6 size-12 rounded-full border-4 border-background bg-[var(--warm-brown)] sm:size-14"
-            />
+    <section aria-labelledby="story-heading">
+      <div className="mx-auto max-w-[1440px] px-4 pt-16 sm:px-6 lg:px-8 lg:pt-24">
+        <div className="grid overflow-hidden rounded-[var(--r-4xl)] bg-surface-tint lg:grid-cols-2 pastel:gap-8 pastel:p-3 sm:pastel:p-5 lg:pastel:p-8">
+          <div className="relative min-h-72 overflow-hidden sm:min-h-96 pastel:rounded-[var(--r-3xl)]">
+            {imageUrl ? (
+              <Image src={imageUrl} alt="" fill sizes="(min-width: 1024px) 640px, 100vw" className="object-cover" />
+            ) : (
+              <div
+                aria-hidden
+                className="flex h-full items-center justify-center"
+                style={{ background: "linear-gradient(160deg, var(--tile-1), var(--tile-2) 55%, var(--tile-3))" }}
+              >
+                <span className="font-display text-h2 text-foreground/80">{brandName}</span>
+              </div>
+            )}
           </div>
 
-          <div className="flex flex-col items-start gap-5">
-            <p className={`flex items-center gap-3 text-small font-bold text-primary ${locale === "th" ? "" : "tracking-wider uppercase"}`}>
-              <span aria-hidden className="h-0.5 w-8 bg-primary" />
+          <div className="flex flex-col items-start justify-center gap-5 px-5 py-8 sm:px-8 lg:py-12 atelier:lg:px-16">
+            <p className={`eyebrow ${locale === "th" ? "" : "tracking-[0.14em] uppercase"} pastel:rounded-full pastel:bg-card pastel:px-3.5 pastel:py-1.5 atelier:before:h-px atelier:before:w-7 atelier:before:bg-current`}>
               {t("storyTitle")}
             </p>
-            <h2 id="story-heading" className="text-h2 font-bold text-foreground lg:text-[40px] lg:leading-[1.2]">
+            <h2 id="story-heading" className="text-[30px] leading-tight sm:text-[40px] atelier:text-[38px] atelier:sm:text-[50px] atelier:leading-[1.05]">
               {tagline}
             </h2>
             <p className="max-w-lg text-subtitle text-muted-foreground">{t("storySubtitle")}</p>
-            <Link
-              href="/about"
-              className="group mt-1 inline-flex min-h-11 items-center gap-2 border-2 border-foreground px-5 font-bold text-foreground transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+
+            <ul className="grid w-full gap-3 pt-2 sm:grid-cols-3">
+              {values.map((value) => {
+                const Icon = value.icon
+                return (
+                  <li key={value.title} className="rounded-[var(--r-2xl)] bg-card/80 p-4">
+                    <span
+                      aria-hidden
+                      className="mb-3 flex size-10 items-center justify-center rounded-[var(--r-lg)]"
+                      style={{ background: `var(${value.tile})`, color: `var(${value.tile}-foreground)` }}
+                    >
+                      <Icon className="size-5" />
+                    </span>
+                    <h3 className="font-sans text-body font-bold tracking-normal">{value.title}</h3>
+                    <p className="mt-0.5 text-small text-muted-foreground">{value.body}</p>
+                  </li>
+                )
+              })}
+            </ul>
+
+            <Button
+              nativeButton={false}
+              render={<Link href="/about" />}
+              variant="outline"
+              className="mt-1 atelier:border-foreground atelier:bg-transparent"
             >
               {t("storyCta")}
-              <ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
-            </Link>
+              <ArrowRight />
+            </Button>
           </div>
         </div>
-
-        <ul className="mt-16 grid gap-4 sm:grid-cols-3 lg:mt-20">
-          {values.map((value) => {
-            const Icon = value.icon
-            return (
-              <li
-                key={value.title}
-                className="flex gap-4 border border-[var(--border-lighter)] bg-card p-5 transition-shadow duration-200 hover:shadow-[var(--shadow-raised-md)]"
-                style={{ borderRadius: "var(--radius-promo)" }}
-              >
-                <span
-                  aria-hidden
-                  className={`flex size-11 shrink-0 items-center justify-center rounded-full text-foreground ${value.tint}`}
-                >
-                  <Icon className="size-5" />
-                </span>
-                <div className="space-y-1">
-                  <h3 className="text-body font-bold text-foreground">{value.title}</h3>
-                  <p className="text-small text-muted-foreground">{value.body}</p>
-                </div>
-              </li>
-            )
-          })}
-        </ul>
       </div>
     </section>
   )

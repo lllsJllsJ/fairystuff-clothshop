@@ -21,13 +21,13 @@ const STAGE_ICON: Record<ActiveCustomerStage, ComponentType<{ className?: string
   complete: PartyPopper,
 }
 
-/** Each active step's own token color, matching `CustomerStatusBadge`'s
- * per-stage palette exactly (DESIGN.md tokens, no new colors introduced). */
+/** Each active step's SOLID status colour (globals.css `--status-*`), the
+ * same hue family as `CustomerStatusBadge`'s soft pill for that stage. */
 const STAGE_ACTIVE_COLOR: Record<ActiveCustomerStage, string> = {
-  received: "var(--secondary)",
-  preparing: "var(--warning)",
-  shipping: "var(--primary)",
-  complete: "var(--pastel-green)",
+  received: "var(--status-new)",
+  preparing: "var(--status-packaging)",
+  shipping: "var(--status-shipping)",
+  complete: "var(--status-complete)",
 }
 
 /** i18n keys for the highlighted "current stage" card rendered alongside
@@ -48,7 +48,7 @@ export const STAGE_BODY_KEY: Record<ActiveCustomerStage, string> = {
 /**
  * Horizontal step indicator for the 4 non-terminal customer stages.
  * Completed steps (before the current one) render in a single
- * `--pastel-green` regardless of which stage they were, so the filled trail
+ * `--success` regardless of which stage they were, so the filled trail
  * reads as one continuous "progress made" color rather than a multi-hued
  * history; the CURRENT step alone gets its own stage color from
  * `CustomerStatusBadge`'s palette, and upcoming steps stay outlined/muted.
@@ -69,7 +69,7 @@ export function StatusStepper({
         const isDone = i < currentIndex
         const isActive = i === currentIndex
         const isUpcoming = i > currentIndex
-        const circleColor = isDone ? "var(--pastel-green)" : isActive ? STAGE_ACTIVE_COLOR[step] : undefined
+        const circleColor = isDone ? "var(--success)" : isActive ? STAGE_ACTIVE_COLOR[step] : undefined
 
         return (
           <li key={step} className="flex flex-1 flex-col items-center">
@@ -78,7 +78,7 @@ export function StatusStepper({
                 aria-hidden="true"
                 className={cn(
                   "h-0.5 flex-1",
-                  i === 0 ? "opacity-0" : i <= currentIndex ? "bg-[var(--pastel-green)]" : "bg-border"
+                  i === 0 ? "opacity-0" : i <= currentIndex ? "bg-[var(--success)]" : "bg-border"
                 )}
               />
               <span
@@ -95,7 +95,7 @@ export function StatusStepper({
                 aria-hidden="true"
                 className={cn(
                   "h-0.5 flex-1",
-                  i === ACTIVE_STAGES.length - 1 ? "opacity-0" : i < currentIndex ? "bg-[var(--pastel-green)]" : "bg-border"
+                  i === ACTIVE_STAGES.length - 1 ? "opacity-0" : i < currentIndex ? "bg-[var(--success)]" : "bg-border"
                 )}
               />
             </div>

@@ -120,6 +120,20 @@ reference.
 - **Tailwind v4, no config file** — theme tokens are CSS variables in
   `src/app/globals.css`. shadcn/ui `base-nova` style built on **`@base-ui`**
   (not Radix) — components use the `render` prop, not `asChild`.
+- **Two site themes, picked by the owner — style through tokens.**
+  `shop_settings.theme` (`pastel` default | `atelier`, `src/lib/themes.ts`)
+  is rendered as `<html data-theme>` by `[locale]/layout.tsx` via
+  `getShopTheme()`, which never throws (it wraps every page, admin
+  included). Every colour/font/radius/shadow is a per-theme token in
+  `globals.css`; never hardcode a palette hex in a component — use the
+  token, or add one to BOTH theme blocks. The `pastel:`/`atelier:` variants
+  are for structural differences only. Order-status, sale, and contact
+  channel colours are deliberately theme-independent (`--status-*`,
+  `--sale`, `--brand-*`). `saveShopTheme` revalidates the WHOLE `[locale]`
+  layout (`revalidateWholeSite()`), because the theme is baked into every
+  cached page. `@theme inline` values are not emitted as runtime variables —
+  in custom CSS read the underlying token (e.g. `--heading-stack`, not
+  `--font-heading`). See `DESIGN.md`.
 
 ## Domain invariants (do not "fix" these)
 

@@ -344,7 +344,7 @@ export function OrderList({ statusLabels, locale }: { statusLabels: OrderStatusL
           {rows.map((row) => (
             <li
               key={row.id}
-              className="relative border border-border bg-card p-3 transition-colors hover:bg-muted/40 focus-within:ring-3 focus-within:ring-ring/50"
+              className="relative surface p-3 transition-colors hover:bg-muted/40 focus-within:ring-3 focus-within:ring-ring/50"
             >
               <Link
                 href={`/admin/orders/${row.id}`}

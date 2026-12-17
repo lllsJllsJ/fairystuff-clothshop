@@ -485,6 +485,13 @@ export const shopSettings = pgTable(
    * null/blank = the default "SALE" (home.saleBannerDefaultLabel). */
   saleLabelTh: text("sale_label_th"),
   saleLabelEn: text("sale_label_en"),
+  /**
+   * Visual theme for the whole site (Admin -> Settings -> Storefront ->
+   * Theme). One of SHOP_THEMES in src/lib/themes.ts; rendered as
+   * `<html data-theme>` by src/app/[locale]/layout.tsx, and globals.css
+   * swaps every design token on it. Public by nature (it IS the page's look).
+   */
+  theme: text("theme").notNull().default("pastel"),
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -498,6 +505,7 @@ export const shopSettings = pgTable(
       "shop_settings_sale_label_length_check",
       sql`(char_length(coalesce(${table.saleLabelTh}, '')) <= 40 and char_length(coalesce(${table.saleLabelEn}, '')) <= 40)`
     ),
+    check("shop_settings_theme_check", sql`${table.theme} in ('pastel', 'atelier')`),
     check(
       "shop_settings_sale_window_check",
       sql`(${table.saleStartsAt} is null or ${table.saleEndsAt} is null or ${table.saleEndsAt} > ${table.saleStartsAt})`

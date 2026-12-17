@@ -197,7 +197,7 @@ export function OrderForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
       {/* Order info */}
-      <section className="grid gap-4 border border-border bg-card p-4 sm:grid-cols-3">
+      <section className="grid gap-4 surface p-4 sm:grid-cols-3">
         <p className="text-body font-bold text-foreground sm:col-span-3">{t("order.orderInfo")}</p>
         <Field label={t("order.orderDate")} required error={errors.orderDate && t("common.required")}>
           <Input type="date" {...register("orderDate")} />
@@ -257,7 +257,7 @@ export function OrderForm({
       </section>
 
       {/* Customer */}
-      <section className="grid gap-4 border border-border bg-card p-4 sm:grid-cols-2">
+      <section className="grid gap-4 surface p-4 sm:grid-cols-2">
         <p className="text-body font-bold text-foreground sm:col-span-2">{t("order.customerInfo")}</p>
         <Field
           label={t("order.customerName")}

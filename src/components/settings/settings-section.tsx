@@ -41,7 +41,7 @@ export function SettingsSection({
   children: React.ReactNode
 }) {
   return (
-    <section className="border border-border bg-card p-5">
+    <section className="surface p-5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-subtitle font-bold">{title}</h2>

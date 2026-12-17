@@ -129,7 +129,7 @@ export function ShopContactsSettings({ settings }: { settings: ShopSettings }) {
   const [facebook, setFacebook] = useState(settings.facebookUrl ?? "")
 
   return (
-    <section className="border border-border bg-card p-5">
+    <section className="surface p-5">
       <h2 className="text-subtitle font-bold">{t("shopContacts")}</h2>
       <p className="mt-1 text-small text-muted-foreground">{t("shopContactsHint")}</p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">

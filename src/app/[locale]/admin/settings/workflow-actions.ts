@@ -28,7 +28,8 @@ import { deleteBrandLogoRenditions, deleteHeroImageRenditions } from "@/lib/r2"
 import { popularProductIdsSchema } from "@/lib/validations/product"
 import { shopSaleSchema, type ShopSaleInput } from "@/lib/validations/sale"
 import { revalidateStorefront } from "@/app/[locale]/admin/products/revalidate"
-import { revalidateSettings } from "./revalidate"
+import { revalidateSettings, revalidateWholeSite } from "./revalidate"
+import { SHOP_THEMES } from "@/lib/themes"
 
 type Result = { ok: true } | { ok: false; error: string }
 type SeedResult =
@@ -130,6 +131,26 @@ export async function saveBrandSettings(
   }
 
   revalidateSettings()
+  return { ok: true }
+}
+
+/**
+ * The site's visual theme (Settings -> Storefront -> Theme). Owner-only like
+ * every action here — re-checked, never assumed from the page gate. The
+ * theme is applied by the ROOT [locale] layout, so every cached page in both
+ * locales carries the old value until the whole layout is revalidated.
+ */
+export async function saveShopTheme(theme: string): Promise<Result> {
+  if (!(await owner())) return { ok: false, error: "forbidden" }
+  const parsed = z.enum(SHOP_THEMES).safeParse(theme)
+  if (!parsed.success) return { ok: false, error: "invalid" }
+
+  await db
+    .insert(shopSettings)
+    .values({ id: "default", theme: parsed.data })
+    .onConflictDoUpdate({ target: shopSettings.id, set: { theme: parsed.data, updatedAt: new Date() } })
+
+  revalidateWholeSite()
   return { ok: true }
 }
 

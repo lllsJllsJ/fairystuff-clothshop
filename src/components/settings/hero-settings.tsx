@@ -99,7 +99,7 @@ export function HeroSettings({ settings }: { settings: ShopSettings }) {
   }
 
   return (
-    <section className="border border-border bg-card p-5">
+    <section className="surface p-5">
       <h2 className="text-subtitle font-bold">{t("heroImages")}</h2>
       <p className="mt-1 text-small text-muted-foreground">
         {t("heroImagesHint", { max: MAX_HERO_IMAGES })}

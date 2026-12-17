@@ -84,7 +84,7 @@ export function RadioChipGroup({
               if (option.disabled) return
               onChange(option.value)
             }}
-            className="outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className="rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
           >
             {renderOption(option, selected)}
           </button>

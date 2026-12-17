@@ -100,7 +100,7 @@ export function DataTools() {
   }
 
   return (
-    <section className="max-w-2xl border border-border bg-card p-4">
+    <section className="max-w-2xl surface p-4">
       <h2 className="mb-1 text-h4 font-bold text-foreground">
         {t("settings.dataTools")}
       </h2>
