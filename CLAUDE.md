@@ -229,6 +229,14 @@ reference.
   null-safe (a CHECK that evaluates to NULL passes). Discount date fields
   parse a Date OR text, because zodResolver hands parsed values to the
   server action, which parses again.
+- **Owner-editable copy is a whitelist merged into the message bundle.**
+  `shop_settings.text_overrides` (TH/EN) overrides only the keys listed in
+  `src/lib/editable-text.ts`, applied in `src/i18n/request.ts` so server and
+  client readers agree. Never allow a non-whitelisted key (admin vocabulary,
+  ICU-placeholder strings) and never a value with `{`/`}` — next-intl parses
+  ICU and a stray brace would throw on every page. To make another string
+  editable, add it to `EDITABLE_TEXT_GROUPS` and a `settings.text*` label in
+  both message files. The brand description is separate (Brand settings).
 - **Order status `accepted` means PAID.** The enum value was kept (a pg
   enum rename through drizzle-kit is risky); every label says "Paid" /
   "ชำระเงินแล้ว". Don't reintroduce "Accepted" copy.

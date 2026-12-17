@@ -63,7 +63,8 @@
 54. [Settings — Shop Contacts](#settings--shop-contacts)
 55. [Settings — Brand](#settings--brand)
 56. [Settings — Home Hero Photos (Carousel)](#settings--home-hero-photos-carousel)
-57. [Settings — Popular Products](#settings--popular-products)
+57. [Settings — Storefront Text](#settings--storefront-text)
+58. [Settings — Popular Products](#settings--popular-products)
 58. [Settings — Shop-wide Discount](#settings--shop-wide-discount)
 59. [Product Discount (Product Editor)](#product-discount-product-editor)
 60. [Settings — Character Taxonomy](#settings--character-taxonomy)
@@ -2688,6 +2689,28 @@ the list; nothing is persisted until Save. A save with a malformed, duplicate,
 or 4th key is rejected (`invalid`) before touching the database. Photos
 uploaded but never saved are left orphaned in storage (same as an unsaved
 logo upload).
+
+## Settings — Storefront Text
+
+The owner overrides whitelisted storefront copy per locale (Admin -> Settings ->
+Storefront -> Text). Stored as `shop_settings.text_overrides` (jsonb,
+`{ th: { "home.heroTitle": "..." }, en: {...} }`); blank = the built-in text in
+`src/messages`. The whitelist lives in `src/lib/editable-text.ts`.
+
+```
+Owner edits TH/EN fields -> Save -> saveTextOverrides(overrides)
+        -> isOwner() -> sanitizeTextOverrides(): whitelisted keys only, trimmed,
+           non-empty, <=300 chars, no "{" or "}" (ICU would throw)
+        -> UPSERT shop_settings(default).text_overrides
+        -> revalidateWholeSite()
+Every request -> i18n/request.ts -> messages/<locale>.json
+              -> + applyTextOverrides(getShopSettings().textOverrides[locale])
+              -> server AND client components read the merged bundle
+```
+
+Failure: a non-owner gets `forbidden`; invalid entries are silently dropped on
+save and again on read. If the settings read fails (e.g. database unreachable
+in the build container) the built-in text is used — copy never breaks a render.
 
 ## Settings — Popular Products
 

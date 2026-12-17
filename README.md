@@ -170,6 +170,11 @@ separate API service and no serverless cold start.
   name), **Princess crown**, or **Fairytale castle**. The two artworks are
   static transparent WebP files in `public/logos/` that replace the mark and
   the name in the header and footer. Stored in `shop_settings.logo_style`.
+- Owner-editable storefront text (Admin -> Settings -> Storefront -> Text): the
+  home hero headline/subtext/buttons, story section, shop promises and the
+  empty-cart message, each as a TH/EN pair. Blank = the built-in text. Stored
+  in `shop_settings.text_overrides`; the editable keys are a whitelist in
+  `src/lib/editable-text.ts`.
   The browser tab icon and phone home-screen icon follow the same choice.
 - Owner-only user management (`/admin/users`): a searchable, filterable list
   of every account that can sign in, with role changes (`owner`/`staff` —

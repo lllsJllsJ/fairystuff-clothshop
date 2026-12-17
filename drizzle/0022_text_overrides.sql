@@ -1,0 +1,1 @@
+ALTER TABLE "shop_settings" ADD COLUMN "text_overrides" jsonb DEFAULT '{}'::jsonb NOT NULL;

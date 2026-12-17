@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const settings = await getShopSettings();
   return {
     title: resolvedBrandName(settings),
-    description: "เสื้อผ้าแฟชั่นสำหรับคุณ • A personal clothing label",
+    description: "เสื้อผ้าแรงบันดาลใจจากเทพนิยายและการ์ตูน • Fairy-tale and cartoon-inspired clothing",
     icons: logoIcons(resolveLogoStyle(settings.logoStyle), settings.logoUrl),
   };
 }

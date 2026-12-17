@@ -17,16 +17,16 @@ import { HeroCarousel } from "@/components/shop/hero-carousel"
  * crossfading HeroCarousel). With none configured, the frame shows a soft
  * theme-coloured shape instead of an empty box.
  *
- * `brandName`/`tagline` come from the parent page, which already reads
- * `shop_settings` for `generateMetadata`.
+ * `brandName` comes from the parent page, which already reads
+ * `shop_settings` for `generateMetadata`. The one line under the headline is
+ * `home.heroSubtitle` — deliberately NOT the brand description, which is
+ * shown further down (story section, footer) and would otherwise repeat it.
  */
 export function Hero({
   brandName,
-  tagline,
   images,
 }: {
   brandName: string
-  tagline: string
   /** Public same-origin URLs (heroImageUrl()), in display order. */
   images: string[]
 }) {
@@ -49,12 +49,11 @@ export function Hero({
           </span>
           <h1
             id="hero-heading"
-            className="text-[40px] leading-[1.15] sm:text-[52px] lg:text-[64px] atelier:text-[46px] atelier:leading-[1.05] atelier:sm:text-[60px] atelier:lg:text-[76px]"
+            className="text-balance text-[40px] leading-[1.15] sm:text-[52px] lg:text-[64px] atelier:text-[46px] atelier:leading-[1.05] atelier:sm:text-[60px] atelier:lg:text-[76px]"
           >
             {t("home.heroTitle")}
           </h1>
-          <p className="max-w-md text-subtitle text-foreground/85">{tagline}</p>
-          <p className="max-w-md text-body text-muted-foreground">{t("home.heroSubtitle")}</p>
+          <p className="max-w-md text-subtitle text-foreground/85">{t("home.heroSubtitle")}</p>
           <div className="flex flex-wrap gap-3 pt-2">
             <Button size="lg" nativeButton={false} render={<Link href="/shop" />}>
               {t("home.heroCta")}

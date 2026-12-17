@@ -31,6 +31,7 @@ import { revalidateStorefront } from "@/app/[locale]/admin/products/revalidate"
 import { revalidateSettings, revalidateWholeSite } from "./revalidate"
 import { LOGO_STYLES } from "@/lib/logos"
 import { SHOP_THEMES } from "@/lib/themes"
+import { sanitizeTextOverrides } from "@/lib/editable-text"
 
 type Result = { ok: true } | { ok: false; error: string }
 type SeedResult =
@@ -150,6 +151,26 @@ export async function saveShopTheme(theme: string): Promise<Result> {
     .insert(shopSettings)
     .values({ id: "default", theme: parsed.data })
     .onConflictDoUpdate({ target: shopSettings.id, set: { theme: parsed.data, updatedAt: new Date() } })
+
+  revalidateWholeSite()
+  return { ok: true }
+}
+
+/**
+ * Owner overrides of whitelisted storefront copy (Settings -> Storefront ->
+ * Text). Anything off the whitelist, blank, over-long or containing ICU braces
+ * is dropped by `sanitizeTextOverrides`, so only clean text is ever stored.
+ * Copy is rendered by the ROOT [locale] layout's message bundle on every
+ * cached page, so like the theme this revalidates the whole layout.
+ */
+export async function saveTextOverrides(overrides: unknown): Promise<Result> {
+  if (!(await owner())) return { ok: false, error: "forbidden" }
+  const clean = sanitizeTextOverrides(overrides)
+
+  await db
+    .insert(shopSettings)
+    .values({ id: "default", textOverrides: clean })
+    .onConflictDoUpdate({ target: shopSettings.id, set: { textOverrides: clean, updatedAt: new Date() } })
 
   revalidateWholeSite()
   return { ok: true }

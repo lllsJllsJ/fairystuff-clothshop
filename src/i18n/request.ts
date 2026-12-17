@@ -22,8 +22,28 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale
   const locale = hasLocale(LOCALES, requested) ? requested : DEFAULT_LOCALE
 
-  return {
-    locale,
-    messages: (await import(`../messages/${locale}.json`)).default,
-  }
+  const base = (await import(`../messages/${locale}.json`)).default
+  return { locale, messages: await withOwnerText(base, locale) }
 })
+
+/**
+ * Merges the owner's text overrides (Settings -> Storefront -> Text) over the
+ * built-in bundle. Never throws: copy is cosmetic, so an unreachable
+ * database (e.g. Railway's build container) must fall back to the built-in
+ * text rather than fail the render. Imported lazily because this module is
+ * also read for plain constants (LOCALES, DEFAULT_LOCALE).
+ */
+async function withOwnerText(base: Record<string, unknown>, locale: Locale) {
+  try {
+    const [{ getShopSettings }, { sanitizeTextOverrides, applyTextOverrides }] = await Promise.all([
+      import("@/db/queries/settings"),
+      import("@/lib/editable-text"),
+    ])
+    const settings = await getShopSettings()
+    const overrides = sanitizeTextOverrides(settings.textOverrides)[locale]
+    return applyTextOverrides(base, overrides)
+  } catch (error) {
+    console.warn("[i18n] owner text overrides unavailable, using built-in text", error)
+    return base
+  }
+}

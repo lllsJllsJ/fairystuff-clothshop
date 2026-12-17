@@ -132,7 +132,6 @@ export default async function HomePage({
       {shopSale && <SaleBanner sale={shopSale} locale={locale} label={resolvedSaleLabel(settings, locale)} />}
       <Hero
         brandName={resolvedBrandName(settings)}
-        tagline={resolvedBrandDescription(settings, locale)}
         images={heroImages}
       />
 

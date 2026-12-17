@@ -155,6 +155,13 @@
       "when": 1797522150965,
       "tag": "0021_acoustic_dorian_gray",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797524532417,
+      "tag": "0022_text_overrides",
+      "breakpoints": true
     }
   ]
 }

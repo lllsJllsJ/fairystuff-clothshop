@@ -59,6 +59,7 @@ export const getShopSettings = cache(async (): Promise<ShopSettings> => {
     saleEndsAt: null,
     saleLabelTh: null,
     saleLabelEn: null,
+    textOverrides: {},
     theme: DEFAULT_SHOP_THEME,
     logoStyle: DEFAULT_LOGO_STYLE,
     updatedAt: new Date(0),

@@ -28,8 +28,8 @@ export const CONTACT_COPY_EN =
 
 // TODO: replace with the real brand story once it's written — used on the
 // home hero and /about.
-export const BRAND_TAGLINE_TH = "แบรนด์เสื้อผ้าอิสระจากกรุงเทพฯ"
-export const BRAND_TAGLINE_EN = "An independent Bangkok clothing label."
+export const BRAND_TAGLINE_TH = "เสื้อผ้าแรงบันดาลใจจากเทพนิยายและการ์ตูน สำหรับผู้ใหญ่และเด็ก ใส่ได้จริงทุกวัน"
+export const BRAND_TAGLINE_EN = "Fairy-tale and cartoon-inspired clothing for adults and kids, made to wear every day."
 
 // TODO: replace with the real about-page story copy.
 export const ABOUT_STORY_TH =

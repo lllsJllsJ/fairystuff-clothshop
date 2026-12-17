@@ -6,6 +6,7 @@ import {
   date,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -485,6 +486,16 @@ export const shopSettings = pgTable(
    * null/blank = the default "SALE" (home.saleBannerDefaultLabel). */
   saleLabelTh: text("sale_label_th"),
   saleLabelEn: text("sale_label_en"),
+  /**
+   * Owner overrides of whitelisted storefront copy (Admin -> Settings ->
+   * Storefront -> Text): `{ th: { "home.heroTitle": "..." }, en: {...} }`.
+   * Merged over src/messages in src/i18n/request.ts; the whitelist and the
+   * sanitising live in src/lib/editable-text.ts, never trust a raw read.
+   */
+  textOverrides: jsonb("text_overrides")
+    .$type<Record<string, Record<string, string>>>()
+    .notNull()
+    .default(sql`'{}'::jsonb`),
   /**
    * Visual theme for the whole site (Admin -> Settings -> Storefront ->
    * Theme). One of SHOP_THEMES in src/lib/themes.ts; rendered as
